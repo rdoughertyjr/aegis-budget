@@ -580,9 +580,10 @@
       padding: 10px 12px; 
       border-bottom: 1px solid rgba(255, 255, 255, 0.03); 
       font-size: 0.82rem; 
+      color: var(--text);
     }
     .bill-item:last-child { border-bottom: none; }
-    .bill-item.cleared { opacity: 0.6; }
+    .bill-item.cleared { opacity: 0.5; }
     .bill-right { display: flex; align-items: center; gap: 8px; }
     .tag-auto { 
       background: var(--accent-soft); 
@@ -1325,6 +1326,8 @@
             <div class="chip" onclick="setTransferPreset('USAA Checking', 'Chase')">Pay Chase</div>
             <div class="chip" onclick="setTransferPreset('USAA Checking', 'USAA Credit Card')">Pay USAA CC</div>
             <div class="chip" onclick="setTransferPreset('USAA Checking', 'American Express')">Pay AMEX</div>
+            <div class="chip" onclick="setTransferPreset('USAA Checking', 'Vantage West Credit Card')">Pay VWCU</div>
+            <div class="chip" onclick="setTransferPreset('USAA Checking', 'Discover')">Pay Discover</div>
             <div class="chip" onclick="setTransferPreset('USAA Checking', 'USAA Savings')">Move to Savings</div>
             <div class="chip" onclick="setTransferPreset('USAA Savings', 'USAA Checking')">Pull from Savings</div>
           </div>
@@ -1554,7 +1557,6 @@
           newAmount: newSignedAmt
         });
 
-        // Optimistically update local state immediately
         const localItem = rawTransactions.find(t => t.rowNum === txCopy.rowNum);
         if (localItem) localItem.amount = newSignedAmt;
         applyTxFilters();
@@ -2041,6 +2043,7 @@
         rawTransactions = rawTransactions.filter(t => t.rowNum !== rowNum);
         applyTxFilters();
         renderTrendsChart();
+        renderBillsChecklist();
         showToast(`✓ Removed ${tx.payee}`);
         setTimeout(fetchSheetData, 1200);
       } catch (err) {
@@ -2656,6 +2659,10 @@
           amount: -Math.abs(amt),
           notes: "Manual Bill Post via Aegis App"
         });
+
+        const targetBill = rawBills.find(b => b.payee.replace(/\([^)]*\)/g, "").trim().toLowerCase() === payee.toLowerCase());
+        if (targetBill) targetBill.paid = true;
+        renderBillsChecklist();
 
         showToast(`✓ Logged ${payee} ($${amt.toFixed(2)})`);
         setTimeout(fetchSheetData, 1200);
