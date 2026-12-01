@@ -205,11 +205,11 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Mode Switcher (Expense vs Transfer) */
+    /* 3-Way Mode Switcher (Expense vs Income vs Transfer) */
     .mode-switcher {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
+      grid-template-columns: 1fr 1fr 1.2fr;
+      gap: 5px;
       background: var(--bg);
       padding: 4px;
       border-radius: var(--radius-md);
@@ -217,12 +217,12 @@
       margin-bottom: 14px;
     }
     .mode-btn {
-      padding: 8px 10px;
+      padding: 8px 6px;
       border: none;
       border-radius: 4px;
       background: transparent;
       color: var(--text-muted);
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.15s ease;
@@ -231,6 +231,11 @@
       background: var(--surface-elevated);
       color: var(--text);
       border: 1px solid var(--surface-border);
+    }
+    .mode-btn.income-active {
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--positive);
+      border: 1px solid rgba(16, 185, 129, 0.35);
     }
 
     /* Panels */
@@ -399,15 +404,15 @@
       align-items: center; 
       padding: 9px 0; 
       border-bottom: 1px solid rgba(255, 255, 255, 0.03); 
-      gap: 10px;
+      gap: 8px;
     }
     .tx-item:last-child { border-bottom: none; }
     .tx-left { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
     .tx-payee { font-size: 0.84rem; font-weight: 500; }
     .tx-sub { font-size: 0.7rem; color: var(--text-dim); }
-    .tx-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
-    .tx-amt { font-size: 0.86rem; font-weight: 600; font-variant-numeric: tabular-nums; }
-    .btn-tx-del {
+    .tx-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .tx-amt { font-size: 0.86rem; font-weight: 600; font-variant-numeric: tabular-nums; margin-right: 2px; }
+    .btn-tx-action {
       background: transparent;
       border: 1px solid var(--surface-border);
       color: var(--text-dim);
@@ -421,7 +426,12 @@
       cursor: pointer;
       transition: all 0.15s ease;
     }
-    .btn-tx-del:hover, .btn-tx-del:active {
+    .btn-tx-action.edit:hover, .btn-tx-action.edit:active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .btn-tx-action.del:hover, .btn-tx-action.del:active {
       border-color: var(--negative);
       color: var(--negative);
       background: rgba(239, 68, 68, 0.12);
@@ -532,6 +542,10 @@
       transition: background 0.15s ease;
     }
     .btn:hover { background: var(--accent-hover); }
+    .btn.income-btn {
+      background: var(--positive);
+      color: #062118;
+    }
 
     /* Split Toggle Box */
     .split-toggle-box {
@@ -666,7 +680,7 @@
       z-index: 100;
     }
 
-    /* Confirmation Modal */
+    /* Modals */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -706,6 +720,10 @@
       background: rgba(239, 68, 68, 0.16);
       color: var(--negative);
     }
+    .modal-badge.info {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
     .modal-title {
       font-size: 1rem;
       font-weight: 600;
@@ -723,7 +741,7 @@
       border: 1px solid var(--surface-border);
       border-radius: var(--radius-md);
       padding: 10px 12px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       font-size: 0.8rem;
     }
     .modal-match-row {
@@ -764,6 +782,10 @@
       background: var(--negative);
       color: #ffffff;
     }
+    .btn-modal-yes.primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
     .btn-modal-yes:hover {
       opacity: 0.92;
     }
@@ -785,6 +807,26 @@
       <div class="modal-actions">
         <button type="button" class="btn-modal-no" id="modal-no-btn" onclick="resolveConfirmModal(false)">No, Cancel</button>
         <button type="button" class="btn-modal-yes" id="modal-yes-btn" onclick="resolveConfirmModal(true)">Yes, Log Anyway</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDIT TRANSACTION AMOUNT MODAL -->
+  <div class="modal-backdrop" id="edit-amount-modal">
+    <div class="modal-card">
+      <div class="modal-badge info">Edit Amount</div>
+      <div class="modal-title">Update Transaction Amount</div>
+      <div class="modal-body">
+        Adjust the dollar amount below. Your Google Sheet balances will recalculate automatically.
+      </div>
+      <div class="modal-match-box" id="edit-modal-details"></div>
+      <div class="form-group">
+        <label>New Dollar Amount ($)</label>
+        <input type="number" step="0.01" min="0.01" id="edit-new-amount" placeholder="0.00">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-modal-no" onclick="closeEditAmountModal()">Cancel</button>
+        <button type="button" class="btn-modal-yes primary" onclick="submitEditAmount()">Save Amount</button>
       </div>
     </div>
   </div>
@@ -911,6 +953,7 @@
               <option value="Interest Charge">Interest Charge</option>
               <option value="Cash">Cash</option>
               <option value="USAA Debt Loan">USAA Debt Loan</option>
+              <option value="Income">Income</option>
               <option value="Transfer">Transfer</option>
             </select>
           </div>
@@ -1058,7 +1101,7 @@
       </div>
     </div>
 
-    <!-- VIEW 7: FAST EXPENSE & TRANSFER ENTRY -->
+    <!-- VIEW 7: FAST EXPENSE, INCOME & TRANSFER ENTRY -->
     <div id="view-log" class="view-panel" style="display: none;">
       <div class="panel">
         <div class="panel-header">
@@ -1066,13 +1109,14 @@
           <span style="font-size:0.74rem; color:var(--text-muted);" id="offline-status-indicator">Top Spots (Past Year)</span>
         </div>
 
-        <!-- MODE SWITCHER: EXPENSE VS TRANSFER -->
+        <!-- 3-WAY MODE SWITCHER: EXPENSE VS INCOME VS TRANSFER -->
         <div class="mode-switcher">
           <button type="button" class="mode-btn active" id="mode-expense-btn" onclick="setEntryMode('expense')">Log Expense</button>
+          <button type="button" class="mode-btn" id="mode-income-btn" onclick="setEntryMode('income')">Log Income</button>
           <button type="button" class="mode-btn" id="mode-transfer-btn" onclick="setEntryMode('transfer')">Transfer / Pay Card</button>
         </div>
 
-        <!-- EXPENSE FORM SECTION -->
+        <!-- 1. EXPENSE FORM SECTION (Payee placed above Envelope) -->
         <div id="expense-mode-section">
           <label style="font-size:0.7rem; color:var(--text-muted); margin-bottom:6px; display:block; font-weight:600; text-transform:uppercase;">Quick Select (Most Visited):</label>
           <div class="chip-scroll" id="dynamic-chips">
@@ -1089,6 +1133,12 @@
             <div class="form-group">
               <label>Transaction Date</label>
               <input type="date" id="tx-date" required>
+            </div>
+
+            <div class="form-group" id="payee-field-group">
+              <label>Payee / Vendor</label>
+              <input type="text" id="tx-payee" autocomplete="off" placeholder="e.g. Cafe du Burg, Walmart, Shoppette" required oninput="onPayeeInput(this.value)" onfocus="onPayeeInput(this.value)">
+              <div class="autocomplete-list" id="payee-autocomplete-list"></div>
             </div>
 
             <div class="form-group">
@@ -1115,12 +1165,6 @@
                 <option value="Cash">Cash</option>
                 <option value="USAA Debt Loan">USAA Debt Loan</option>
               </select>
-            </div>
-
-            <div class="form-group" id="payee-field-group">
-              <label>Payee / Vendor</label>
-              <input type="text" id="tx-payee" autocomplete="off" placeholder="e.g. Cafe du Burg, Walmart, Shoppette" required oninput="onPayeeInput(this.value)" onfocus="onPayeeInput(this.value)">
-              <div class="autocomplete-list" id="payee-autocomplete-list"></div>
             </div>
 
             <div class="form-group">
@@ -1220,11 +1264,61 @@
               <input type="text" id="tx-notes" placeholder="e.g. Weekly stock up, fuel">
             </div>
 
-            <button type="submit" class="btn" id="btn-save">Log to Google Sheet</button>
+            <button type="submit" class="btn" id="btn-save">Log Expense to Google Sheet</button>
           </form>
         </div>
 
-        <!-- TRANSFER / PAY CARD SECTION -->
+        <!-- 2. INCOME / EXTERNAL MONEY IN SECTION (Direct to Account, No Envelope) -->
+        <div id="income-mode-section" style="display: none;">
+          <label style="font-size:0.7rem; color:var(--text-muted); margin-bottom:6px; display:block; font-weight:600; text-transform:uppercase;">Quick Income Presets:</label>
+          <div class="chip-scroll">
+            <div class="chip" onclick="setIncomePreset('Interest Paid', 'USAA Savings', 'Monthly account interest')">Savings Interest</div>
+            <div class="chip" onclick="setIncomePreset('Interest Paid', 'USAA Checking', 'Checking account interest')">Checking Interest</div>
+            <div class="chip" onclick="setIncomePreset('Venmo / Zelle', 'USAA Checking', 'Money received')">Venmo / Zelle</div>
+            <div class="chip" onclick="setIncomePreset('Cash Back / Rebate', 'Chase', 'Statement credit / reward')">Card Cash Back</div>
+            <div class="chip" onclick="setIncomePreset('Tax / Refund', 'USAA Checking', 'External refund')">Refund / Rebate</div>
+          </div>
+
+          <form id="income-form" onsubmit="submitIncome(event)">
+            <div class="form-group">
+              <label>Deposit Date</label>
+              <input type="date" id="inc-date" required>
+            </div>
+
+            <div class="form-group">
+              <label>Source / Payee (Where Money Came From)</label>
+              <input type="text" id="inc-payee" placeholder="e.g. USAA Interest, Venmo from friend, Refund" required>
+            </div>
+
+            <div class="form-group">
+              <label>Deposit Into Account</label>
+              <select id="inc-account">
+                <option value="USAA Checking">USAA Checking</option>
+                <option value="USAA Savings">USAA Savings</option>
+                <option value="Chase">Chase</option>
+                <option value="USAA Credit Card">USAA Credit Card</option>
+                <option value="American Express">American Express</option>
+                <option value="Discover">Discover</option>
+                <option value="Vantage West Credit Card">Vantage West Credit Card</option>
+                <option value="Vantage West Credit Union">Vantage West Credit Union</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Amount Received ($)</label>
+              <input type="number" step="0.01" id="inc-amount" placeholder="e.g. 25.00" required>
+            </div>
+
+            <div class="form-group">
+              <label>Notes (Optional)</label>
+              <input type="text" id="inc-notes" placeholder="e.g. Monthly interest dividend, reimbursement">
+            </div>
+
+            <button type="submit" class="btn income-btn" id="btn-income-save">Log Money In (+)</button>
+          </form>
+        </div>
+
+        <!-- 3. TRANSFER / PAY CARD SECTION -->
         <div id="transfer-mode-section" style="display: none;">
           <label style="font-size:0.7rem; color:var(--text-muted); margin-bottom:6px; display:block; font-weight:600; text-transform:uppercase;">Quick Presets:</label>
           <div class="chip-scroll">
@@ -1390,14 +1484,86 @@
     let payeeDictionary = [];
     let isSplitMode = false;
     let confirmResolveFn = null;
+    let editingTxTarget = null;
     let trendsChartInstance = null;
 
-    /* HELPER: FORMAT DATE YYYY-MM-DD */
     function toIsoDate(d) {
       const yyyy = d.getFullYear();
       const mm = String(d.getMonth() + 1).padStart(2, '0');
       const dd = String(d.getDate()).padStart(2, '0');
       return `${yyyy}-${mm}-${dd}`;
+    }
+
+    /* EDIT TRANSACTION AMOUNT MODAL HANDLERS */
+    function openEditAmountModal(rowNum) {
+      const tx = rawTransactions.find(t => t.rowNum === rowNum);
+      if (!tx) {
+        showToast("Syncing ledger first...");
+        fetchSheetData();
+        return;
+      }
+      editingTxTarget = tx;
+      const amtVal = parseFloat(tx.amount) || 0;
+      document.getElementById('edit-modal-details').innerHTML = `
+        <div class="modal-match-row">
+          <span style="color: var(--text-muted);">Payee:</span>
+          <span style="font-weight: 600;">${tx.payee}</span>
+        </div>
+        <div class="modal-match-row">
+          <span style="color: var(--text-muted);">Date / Account:</span>
+          <span>${tx.date} • ${tx.account || 'N/A'}</span>
+        </div>
+        <div class="modal-match-row">
+          <span style="color: var(--text-muted);">Current Amount:</span>
+          <span style="font-weight: 600;">${amtVal < 0 ? '-' : '+'}$${Math.abs(amtVal).toFixed(2)}</span>
+        </div>
+      `;
+      const inputEl = document.getElementById('edit-new-amount');
+      inputEl.value = Math.abs(amtVal).toFixed(2);
+      document.getElementById('edit-amount-modal').classList.add('open');
+      setTimeout(() => { inputEl.focus(); inputEl.select(); }, 60);
+    }
+
+    function closeEditAmountModal() {
+      document.getElementById('edit-amount-modal').classList.remove('open');
+      editingTxTarget = null;
+    }
+
+    async function submitEditAmount() {
+      if (!editingTxTarget) return;
+      const rawNew = parseFloat(document.getElementById('edit-new-amount').value);
+      if (isNaN(rawNew) || rawNew <= 0) {
+        alert("Please enter a valid dollar amount greater than $0.00.");
+        return;
+      }
+
+      const oldAmt = parseFloat(editingTxTarget.amount) || 0;
+      const sign = oldAmt >= 0 ? 1 : -1;
+      const newSignedAmt = sign * Math.abs(rawNew);
+
+      const txCopy = { ...editingTxTarget };
+      closeEditAmountModal();
+      showToast(`Updating ${txCopy.payee}...`);
+
+      try {
+        await postPayload({
+          action: "edit",
+          rowNum: txCopy.rowNum,
+          payee: txCopy.payee,
+          oldAmount: oldAmt,
+          newAmount: newSignedAmt
+        });
+
+        // Optimistically update local state immediately
+        const localItem = rawTransactions.find(t => t.rowNum === txCopy.rowNum);
+        if (localItem) localItem.amount = newSignedAmt;
+        applyTxFilters();
+        renderTrendsChart();
+        showToast(`✓ Updated ${txCopy.payee} to $${Math.abs(newSignedAmt).toFixed(2)}`);
+        setTimeout(fetchSheetData, 1200);
+      } catch (err) {
+        alert("Error updating amount: " + err);
+      }
     }
 
     /* TRENDS: PRESET & CUSTOM DATE HANDLERS */
@@ -1455,13 +1621,12 @@
 
       document.getElementById('trends-grouping-tag').innerText = useWeekly ? 'Weekly Breakdown' : 'Monthly Breakdown';
 
-      // Build chronological bucket keys between startDate and endDate
       const buckets = {};
       const bucketOrder = [];
 
       function getBucketKey(dateStr) {
         if (!useWeekly) {
-          return dateStr.substring(0, 7); // YYYY-MM
+          return dateStr.substring(0, 7);
         }
         const d = new Date(dateStr + 'T00:00:00');
         const day = d.getDay();
@@ -1484,7 +1649,6 @@
         return `${monthShort[mo]} ${dd}`;
       }
 
-      // Pre-seed buckets so empty months/weeks still appear cleanly on the x-axis
       if (!useWeekly) {
         let cursor = new Date(startDate.getFullYear(), startDate.getMonth(), 1);
         const endMonth = new Date(endDate.getFullYear(), endDate.getMonth(), 1);
@@ -1506,7 +1670,6 @@
         }
       }
 
-      // Aggregate matching ledger rows
       rawTransactions.forEach(t => {
         if (!t.date || t.date < startStr || t.date > endStr) return;
         const env = (t.envelope || "").trim();
@@ -1537,7 +1700,6 @@
       const spendSeries = bucketOrder.map(k => Math.round(buckets[k].spend * 100) / 100);
       const incomeSeries = bucketOrder.map(k => Math.round(buckets[k].income * 100) / 100);
 
-      // Update KPI summary cards
       const countBuckets = Math.max(1, bucketOrder.length);
       if (focus === 'OVERALL') {
         const totalIn = incomeSeries.reduce((a, b) => a + b, 0);
@@ -1584,7 +1746,6 @@
         document.getElementById('trend-kpi-3-val').style.color = 'var(--warning)';
       }
 
-      // Build Chart.js datasets
       const datasets = [];
       if (focus === 'OVERALL') {
         datasets.push({
@@ -1622,7 +1783,6 @@
           borderRadius: 4
         });
 
-        // Add Monthly Target reference line when viewing a specific envelope on Monthly scale
         if (focus !== 'SPEND_ONLY' && !useWeekly) {
           const envObj = rawEnvelopes.find(e => e.category && e.category.toLowerCase() === focus.toLowerCase());
           const targetAmt = envObj ? parseFloat(envObj.target) || 0 : 0;
@@ -1732,7 +1892,6 @@
       }).sort((a, b) => b.count - a.count);
     }
 
-    /* LIVE AUTOCOMPLETE DROPDOWN ON PAYEE INPUT */
     function onPayeeInput(text) {
       autoMatchEnvelope(text);
       const listEl = document.getElementById('payee-autocomplete-list');
@@ -1881,6 +2040,7 @@
 
         rawTransactions = rawTransactions.filter(t => t.rowNum !== rowNum);
         applyTxFilters();
+        renderTrendsChart();
         showToast(`✓ Removed ${tx.payee}`);
         setTimeout(fetchSheetData, 1200);
       } catch (err) {
@@ -1888,7 +2048,6 @@
       }
     }
 
-    /* DYNAMIC TOP 7 PAYEES FROM TRAILING 365 DAYS */
     function renderDynamicChips() {
       const container = document.getElementById('dynamic-chips');
       if (!container || !rawTransactions || rawTransactions.length === 0) return;
@@ -1914,7 +2073,7 @@
       const stats = {};
 
       rawTransactions.forEach(t => {
-        if (!t.date || t.date < cutoffStr) return; // Keep Quick-Select Chips scoped to trailing 365 days
+        if (!t.date || t.date < cutoffStr) return;
         const amt = parseFloat(t.amount) || 0;
         if (amt >= 0) return;
 
@@ -2002,18 +2161,36 @@
       const dateInput = document.getElementById('tx-date');
       if (dateInput && !dateInput.value) dateInput.value = todayStr;
 
+      const incDateInput = document.getElementById('inc-date');
+      if (incDateInput && !incDateInput.value) incDateInput.value = todayStr;
+
       const trDateInput = document.getElementById('tr-date');
       if (trDateInput && !trDateInput.value) trDateInput.value = todayStr;
     }
 
     function setEntryMode(mode) {
-      const isTransfer = mode === 'transfer';
-      document.getElementById('expense-mode-section').style.display = isTransfer ? 'none' : 'block';
-      document.getElementById('transfer-mode-section').style.display = isTransfer ? 'block' : 'none';
-      document.getElementById('mode-expense-btn').classList.toggle('active', !isTransfer);
-      document.getElementById('mode-transfer-btn').classList.toggle('active', isTransfer);
-      document.getElementById('entry-panel-title').innerText = isTransfer ? 'Account Transfer / Card Payment' : 'Fast Expense Entry';
+      document.getElementById('expense-mode-section').style.display = mode === 'expense' ? 'block' : 'none';
+      document.getElementById('income-mode-section').style.display = mode === 'income' ? 'block' : 'none';
+      document.getElementById('transfer-mode-section').style.display = mode === 'transfer' ? 'block' : 'none';
+
+      document.getElementById('mode-expense-btn').className = mode === 'expense' ? 'mode-btn active' : 'mode-btn';
+      document.getElementById('mode-income-btn').className = mode === 'income' ? 'mode-btn income-active' : 'mode-btn';
+      document.getElementById('mode-transfer-btn').className = mode === 'transfer' ? 'mode-btn active' : 'mode-btn';
+
+      const titles = {
+        expense: 'Fast Expense Entry',
+        income: 'Log Money In (Account Deposit)',
+        transfer: 'Account Transfer / Card Payment'
+      };
+      document.getElementById('entry-panel-title').innerText = titles[mode] || 'Fast Expense Entry';
       closePayeeAutocomplete();
+    }
+
+    function setIncomePreset(payee, acct, note) {
+      document.getElementById('inc-payee').value = payee;
+      if (acct) document.getElementById('inc-account').value = acct;
+      if (note) document.getElementById('inc-notes').value = note;
+      document.getElementById('inc-amount').focus();
     }
 
     function setTransferPreset(fromAcct, toAcct) {
@@ -2540,8 +2717,11 @@
           div.className = 'tx-item';
           const amt = parseFloat(item.amount);
           const isNegative = amt < 0;
+          const editBtn = item.rowNum
+            ? `<button type="button" class="btn-tx-action edit" title="Edit Amount" onclick="openEditAmountModal(${item.rowNum})">✎</button>`
+            : '';
           const delBtn = item.rowNum
-            ? `<button type="button" class="btn-tx-del" title="Delete Entry" onclick="requestDeleteTransaction(${item.rowNum})">✕</button>`
+            ? `<button type="button" class="btn-tx-action del" title="Delete Entry" onclick="requestDeleteTransaction(${item.rowNum})">✕</button>`
             : '';
           div.innerHTML = `
             <div class="tx-left">
@@ -2552,6 +2732,7 @@
               <span class="tx-amt" style="color: ${isNegative ? 'var(--text)' : 'var(--positive)'}">
                 ${isNegative ? '-' : '+'}$${Math.abs(amt).toFixed(2)}
               </span>
+              ${editBtn}
               ${delBtn}
             </div>
           `;
@@ -2696,6 +2877,7 @@
       localStorage.setItem('aegis_offline_queue', JSON.stringify(q));
     }
 
+    /* SUBMIT EXPENSE */
     async function submitTransaction(e) {
       e.preventDefault();
       closePayeeAutocomplete();
@@ -2765,11 +2947,55 @@
       } catch (err) {
         alert("Error posting: " + err);
       } finally {
-        btn.innerText = "Log to Google Sheet";
+        btn.innerText = "Log Expense to Google Sheet";
         btn.disabled = false;
       }
     }
 
+    /* SUBMIT INCOME (MONEY IN TO ACCOUNT, NO ENVELOPE) */
+    async function submitIncome(e) {
+      e.preventDefault();
+      const dateVal = document.getElementById('inc-date').value;
+      const payee = document.getElementById('inc-payee').value.trim();
+      const account = document.getElementById('inc-account').value;
+      const amount = Math.abs(parseFloat(document.getElementById('inc-amount').value) || 0);
+      const baseNote = document.getElementById('inc-notes').value.trim();
+
+      const dup = findDuplicateTransaction(dateVal, payee, amount);
+      if (dup) {
+        const proceed = await confirmDuplicatePopup(dup);
+        if (!proceed) return;
+      }
+
+      const btn = document.getElementById('btn-income-save');
+      btn.innerText = "Posting...";
+      btn.disabled = true;
+
+      try {
+        await postPayload({
+          date: dateVal,
+          payee: payee,
+          account: account,
+          envelope: "Income",
+          amount: amount,
+          notes: baseNote || "External Money In via Aegis App"
+        });
+
+        showToast(`✓ Logged +$${amount.toFixed(2)} to ${account}`);
+        document.getElementById('income-form').reset();
+        initDate();
+        setEntryMode('expense');
+        switchNav('accounts', document.getElementById('nav-accounts'));
+        setTimeout(fetchSheetData, 1200);
+      } catch (err) {
+        alert("Error posting income: " + err);
+      } finally {
+        btn.innerText = "Log Money In (+)";
+        btn.disabled = false;
+      }
+    }
+
+    /* SUBMIT 2-SIDED TRANSFER */
     async function submitTransfer(e) {
       e.preventDefault();
       const fromAcct = document.getElementById('tr-from').value;
