@@ -1,0 +1,42 @@
+name: Sync Aegis Budget Snapshot
+
+on:
+  schedule:
+    # Runs every 4 hours, plus right after your 6:00 AM and 7:00 AM CST (12:00 / 13:00 UTC) triggers
+    - cron: "15 0,4,8,12,13,16,20 * * *"
+  workflow_dispatch: # Allows manual 1-click runs from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  update-snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch live payload from Apps Script
+        env:
+          SCRIPT_URL: ${{ secrets.AEGIS_SCRIPT_URL }}
+        run: |
+          curl -fsSL "$SCRIPT_URL" -o snapshot_tmp.json
+          python3 -c '
+          import json
+          with open("snapshot_tmp.json", "r", encoding="utf-8") as f:
+              data = json.load(f)
+          assert isinstance(data.get("envelopes"), list) and len(data["envelopes"]) > 0, "Invalid snapshot payload"
+          with open("snapshot.json", "w", encoding="utf-8") as out:
+              json.dump(data, out, separators=(",", ":"))
+          '
+          rm -f snapshot_tmp.json
+
+      - name: Commit updated snapshot.json if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add snapshot.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update snapshot.json"
+            git push
+          fi
