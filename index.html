@@ -1746,6 +1746,22 @@
       return `${yyyy}-${mm}-${dd}`;
     }
 
+    function isLiabilityAccount(acctObj) {
+      if (!acctObj) return false;
+      const t = (acctObj.type || "").toLowerCase();
+      const n = (acctObj.name || "").toLowerCase();
+      return (
+        t.includes("credit") ||
+        t.includes("loan") ||
+        /\bcc\b/.test(t) ||
+        n.includes("credit") ||
+        n.includes("loan") ||
+        n === "chase" ||
+        n === "discover" ||
+        n.includes("american express")
+      );
+    }
+
     function formatSignedCurrency(val, isCreditOrLoan) {
       const num = parseFloat(val) || 0;
       const showNeg = isCreditOrLoan ? (num > 0) : (num < 0);
@@ -2814,7 +2830,7 @@
 
       rawAccounts.forEach(acct => {
         const budgetBal = parseFloat(acct.balance) || 0;
-        const isCreditOrLoan = acct.type && (acct.type.toLowerCase().includes("credit") || acct.type.toLowerCase().includes("loan"));
+        const isCreditOrLoan = isLiabilityAccount(acct);
         const isNeg = isCreditOrLoan || budgetBal < 0;
 
         const pendingSigned = pendingByAcct[acct.name.toLowerCase().trim()] || 0;
@@ -3063,7 +3079,7 @@
       if (acctFilter !== 'ALL') {
         acctObj = rawAccounts.find(a => a.name && a.name.toLowerCase() === acctFilter.toLowerCase());
         if (acctObj) {
-          isCreditOrLoan = acctObj.type && (acctObj.type.toLowerCase().includes("credit") || acctObj.type.toLowerCase().includes("loan"));
+          isCreditOrLoan = isLiabilityAccount(acctObj);
           let cursorBal = parseFloat(acctObj.balance) || 0;
 
           rawTransactions.forEach(t => {
@@ -3569,20 +3585,17 @@
 
       if (combinedShare) {
         setEntryMode("expense");
-        // Extract dollar amount (e.g., $42.18 or 42.18)
         const amtMatch = combinedShare.match(/\$\s*([0-9,]+\.\d{2})/) || combinedShare.match(/\b([0-9]+\.\d{2})\b/);
         if (amtMatch) {
           document.getElementById("tx-amount").value = parseFloat(amtMatch[1].replace(/,/g, "")).toFixed(2);
         }
 
-        // Detect account name if mentioned in bank alert
         const lowerShare = combinedShare.toLowerCase();
         if (lowerShare.includes("usaa")) document.getElementById("tx-account").value = "USAA Credit Card";
         else if (lowerShare.includes("chase")) document.getElementById("tx-account").value = "Chase";
         else if (lowerShare.includes("amex") || lowerShare.includes("american express")) document.getElementById("tx-account").value = "American Express";
         else if (lowerShare.includes("discover")) document.getElementById("tx-account").value = "Discover";
 
-        // Extract merchant after "at " or "to " if present
         const merchantMatch = combinedShare.match(/\b(?:at|to)\s+([A-Za-z0-9&'\- ]{2,30})/i);
         const cleanMerchant = merchantMatch ? merchantMatch[1].trim() : combinedShare.slice(0, 40).trim();
         if (cleanMerchant) {
@@ -3594,7 +3607,6 @@
         showToast("✓ Pre-filled from Android Share");
       }
 
-      // Clean URL parameters so refreshing doesn't re-trigger
       if (window.location.search) {
         window.history.replaceState({}, document.title, window.location.pathname);
       }
