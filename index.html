@@ -1800,7 +1800,7 @@
       }
     }
 
-    /* Fast GitHub CDN snapshot loader (runs before or alongside live Apps Script fetch) */
+    /* Fast GitHub CDN snapshot loader */
     async function loadStaticGitHubSnapshot() {
       try {
         const res = await fetch(`./snapshot.json?t=${Date.now()}`, { cache: "no-store" });
@@ -2117,7 +2117,7 @@
         markAllTabsDirty();
         applyTxFilters();
         showToast(`✓ Canceled ${payeeName}`);
-        setTimeout(fetchSheetData, 1000);
+        setTimeout(fetchSheetData, 2800);
       } catch (err) {
         alert("Error canceling future entry: " + err);
       }
@@ -2235,7 +2235,7 @@
         markAllTabsDirty();
         applyTxFilters();
         showToast(`✓ Updated ${txCopy.payee} (${newEnvelope} • $${Math.abs(newSignedAmt).toFixed(2)})`);
-        setTimeout(fetchSheetData, 1200);
+        setTimeout(fetchSheetData, 2800);
       } catch (err) {
         alert("Error updating transaction: " + err);
       }
@@ -2665,7 +2665,7 @@
         markAllTabsDirty();
         applyTxFilters();
         showToast(`✓ Removed ${tx.payee}`);
-        setTimeout(fetchSheetData, 1200);
+        setTimeout(fetchSheetData, 2800);
       } catch (err) {
         alert("Error deleting row: " + err);
       }
@@ -3253,7 +3253,7 @@
         renderBillsChecklist();
 
         showToast(`✓ Logged ${payee} ($${amt.toFixed(2)})`);
-        setTimeout(fetchSheetData, 1200);
+        setTimeout(fetchSheetData, 2800);
       } catch (err) {
         alert("Error posting manual bill: " + err);
       }
@@ -3615,29 +3615,47 @@
           const env2 = document.getElementById('split-env-2').value;
           const amt2 = parseFloat(document.getElementById('split-amt-2').value);
           const totalAmt = (amt1 + amt2).toFixed(2);
+          const note1 = `Split payment (1 of 2) from $${totalAmt} at ${payee}${baseNote ? ' - ' + baseNote : ''}`;
+          const note2 = `Split payment (2 of 2) from $${totalAmt} at ${payee}${baseNote ? ' - ' + baseNote : ''}`;
 
           await postPayload({
             date: dateVal, payee: payee, account: account, envelope: env1, amount: -Math.abs(amt1),
-            notes: `Split payment (1 of 2) from $${totalAmt} at ${payee}${baseNote ? ' - ' + baseNote : ''}`,
-            pending: isPending
+            notes: note1, pending: isPending
           });
 
           await postPayload({
             date: dateVal, payee: payee, account: account, envelope: env2, amount: -Math.abs(amt2),
-            notes: `Split payment (2 of 2) from $${totalAmt} at ${payee}${baseNote ? ' - ' + baseNote : ''}`,
-            pending: isPending
+            notes: note2, pending: isPending
           });
+
+          if (isFuture) {
+            rawFutureTransactions.push(
+              { futureRowNum: null, date: dateVal, envelope: env1, account: account, payee: payee, notes: note1, amount: -Math.abs(amt1), pending: isPending, transferTo: "" },
+              { futureRowNum: null, date: dateVal, envelope: env2, account: account, payee: payee, notes: note2, amount: -Math.abs(amt2), pending: isPending, transferTo: "" }
+            );
+            saveLocalSnapshot();
+            markAllTabsDirty();
+          }
 
           showToast(isFuture ? `✓ Staged 2 split rows for ${dateVal}` : "✓ Logged 2 Split Rows to Google Sheet");
         } else {
           const envelope = document.getElementById('tx-envelope').value;
           const amount = -Math.abs(parseFloat(document.getElementById('tx-amount').value));
+          const finalNote = baseNote || "Via Aegis App";
 
           await postPayload({
             date: dateVal, payee: payee, account: account, envelope: envelope, amount: amount,
-            notes: baseNote || "Via Aegis App",
-            pending: isPending
+            notes: finalNote, pending: isPending
           });
+
+          if (isFuture) {
+            rawFutureTransactions.push({
+              futureRowNum: null, date: dateVal, envelope: envelope, account: account, payee: payee,
+              notes: finalNote, amount: amount, pending: isPending, transferTo: ""
+            });
+            saveLocalSnapshot();
+            markAllTabsDirty();
+          }
 
           showToast(isFuture ? `✓ Staged ${payee} for ${dateVal}` : "✓ Saved to Google Sheet");
         }
@@ -3648,7 +3666,7 @@
         onEnvelopeSelected(document.getElementById('tx-envelope').value);
         if (isSplitMode) toggleSplitMode();
         switchNav('dashboard', document.getElementById('nav-dashboard'));
-        setTimeout(fetchSheetData, 1200);
+        setTimeout(fetchSheetData, 2800);
       } catch (err) {
         alert("Error posting: " + err);
       } finally {
@@ -3680,15 +3698,25 @@
       btn.disabled = true;
 
       try {
+        const finalNote = baseNote || "External Money In via Aegis App";
         await postPayload({
           date: dateVal,
           payee: payee,
           account: account,
           envelope: "Income",
           amount: amount,
-          notes: baseNote || "External Money In via Aegis App",
+          notes: finalNote,
           pending: isPending
         });
+
+        if (isFuture) {
+          rawFutureTransactions.push({
+            futureRowNum: null, date: dateVal, envelope: "Income", account: account, payee: payee,
+            notes: finalNote, amount: amount, pending: isPending, transferTo: ""
+          });
+          saveLocalSnapshot();
+          markAllTabsDirty();
+        }
 
         showToast(isFuture ? `✓ Staged +$${amount.toFixed(2)} for ${dateVal}` : `✓ Logged +$${amount.toFixed(2)} to ${account}`);
         document.getElementById('income-form').reset();
@@ -3696,7 +3724,7 @@
         initDate();
         setEntryMode('expense');
         switchNav('accounts', document.getElementById('nav-accounts'));
-        setTimeout(fetchSheetData, 1200);
+        setTimeout(fetchSheetData, 2800);
       } catch (err) {
         alert("Error posting income: " + err);
       } finally {
@@ -3737,16 +3765,31 @@
 
       try {
         if (isFuture) {
+          const stagedNote = `Account transfer (${fromAcct} -> ${toAcct})${noteSuffix}`;
           await postPayload({
             date: dateVal,
             payee: outPayee,
             account: fromAcct,
             envelope: "Transfer",
             amount: -amount,
-            notes: `Account transfer (${fromAcct} -> ${toAcct})${noteSuffix}`,
+            notes: stagedNote,
             pending: isPending,
             transferTo: toAcct
           });
+
+          rawFutureTransactions.push({
+            futureRowNum: null,
+            date: dateVal,
+            envelope: "Transfer",
+            account: fromAcct,
+            payee: outPayee,
+            notes: stagedNote,
+            amount: -amount,
+            pending: isPending,
+            transferTo: toAcct
+          });
+          saveLocalSnapshot();
+          markAllTabsDirty();
           showToast(`✓ Staged transfer for ${dateVal}`);
         } else {
           await postPayload({
@@ -3776,7 +3819,7 @@
         initDate();
         setEntryMode('expense');
         switchNav('accounts', document.getElementById('nav-accounts'));
-        setTimeout(fetchSheetData, 1200);
+        setTimeout(fetchSheetData, 2800);
       } catch (err) {
         alert("Error executing transfer: " + err);
       } finally {
