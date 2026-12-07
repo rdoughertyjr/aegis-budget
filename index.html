@@ -2887,11 +2887,19 @@
 
         dot.classList.remove('syncing');
         status.innerText = "Google Sheet Live";
+        document.getElementById('offline-status-indicator').innerText = "Future dates auto-stage";
       } catch (err) {
+        const loadedSnapshot = await loadStaticGitHubSnapshot();
         dot.classList.remove('syncing');
-        status.innerText = "Offline Mode";
-        document.getElementById('offline-status-indicator').innerText = "Working Offline";
-        renderActiveViewIfDirty();
+
+        if (loadedSnapshot) {
+          status.innerText = "Snapshot (Read-Only)";
+          document.getElementById('offline-status-indicator').innerText = "Work fallback — log writes on phone";
+        } else {
+          status.innerText = "Offline Mode";
+          document.getElementById('offline-status-indicator').innerText = "Working Offline";
+          renderActiveViewIfDirty();
+        }
       }
     }
 
