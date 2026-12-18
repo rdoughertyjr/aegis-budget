@@ -3,141 +3,188 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f1115" />
+  <meta name="theme-color" content="#f4f6f9" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Aegis" />
   <link rel="manifest" href="manifest.json" />
   <title>Aegis Budget — Household Money Tracker</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg: #0f1115;
-      --surface: #161920;
-      --surface-elevated: #1d212a;
-      --surface-border: #2a2f3d;
-      --card-bg: #161920;
-      --text: #f1f5f9;
-      --text-muted: #94a3b8;
-      --text-dim: #64748b;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
-      --accent-soft: rgba(59, 130, 246, 0.12);
-      --accent-border: rgba(59, 130, 246, 0.35);
-      --positive: #10b981;
-      --warning: #f59e0b;
-      --negative: #ef4444;
-      --radius-lg: 10px;
-      --radius-md: 6px;
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-elevated: #f8fafc;
+      --surface-border: #cbd5e1;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --text-dim: #94a3b8;
+
+      /* Subdued Palette */
+      --accent: #5b82a8;          /* Soft Slate Blue */
+      --accent-hover: #486b8e;
+      --accent-soft: #eef4fa;
+      --accent-border: #9db9d4;
+
+      --sage: #6b9e78;            /* Sage Green */
+      --sage-soft: #eff6f1;
+      --sage-border: #9dc2a6;
+
+      --coral: #d99172;           /* Warm Coral / Terracotta */
+      --coral-soft: #fcf3ef;
+      --coral-border: #e5b29b;
+
+      --rose: #c96f7b;            /* Muted Rose */
+      --rose-soft: #fbf0f2;
+      --rose-border: #dda0a8;
+
+      --amber: #c9974c;           /* Soft Amber */
+      --amber-soft: #fdf7ec;
+      --amber-border: #e2be84;
+
+      --teal: #579692;            /* Muted Teal */
+      --teal-soft: #eef6f5;
+      --teal-border: #94c0bd;
+
+      --positive: #528c64;
+      --warning: #c98a32;
+      --negative: #c45c68;
+
+      --shadow-card: 0 3px 10px rgba(30, 41, 59, 0.05);
+      --shadow-float: 0 10px 28px rgba(30, 41, 59, 0.12);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
     }
-    * { 
-      box-sizing: border-box; 
-      margin: 0; 
-      padding: 0; 
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
-      -webkit-tap-highlight-color: transparent; 
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
-    body { 
-      background-color: var(--bg); 
-      color: var(--text); 
-      padding-bottom: 90px; 
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 100px;
       -webkit-font-smoothing: antialiased;
     }
 
     header {
-      display: flex; 
-      justify-content: space-between; 
+      display: flex;
+      justify-content: space-between;
       align-items: center;
-      padding: 14px 20px; 
-      border-bottom: 1px solid var(--surface-border);
-      background: rgba(22, 25, 32, 0.95); 
-      backdrop-filter: blur(8px);
-      position: sticky; 
-      top: 0; 
+      padding: 14px 20px;
+      border-bottom: 1.5px solid var(--accent-border);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
       z-index: 40;
-    }
-    .brand { 
-      display: flex; 
-      align-items: center; 
-      gap: 10px; 
-      font-weight: 600; 
-      font-size: 1.05rem; 
-      letter-spacing: -0.01em; 
-    }
-    .brand-logo { 
-      width: 28px; 
-      height: 28px; 
-      border-radius: 6px; 
-      background: var(--surface-elevated); 
-      display: flex; 
-      align-items: center; 
-      justify-content: center; 
-      font-size: 0.9rem; 
-      border: 1px solid var(--surface-border);
-    }
-    .live-sync { 
-      display: flex; 
-      align-items: center; 
-      gap: 7px; 
-      font-size: 0.74rem; 
-      font-weight: 500;
-      color: var(--text-muted); 
-      background: var(--surface-elevated); 
-      padding: 5px 12px; 
-      border-radius: 20px; 
-      cursor: pointer; 
-      border: 1px solid var(--surface-border); 
-    }
-    .live-dot { 
-      width: 7px; 
-      height: 7px; 
-      border-radius: 50%; 
-      background: var(--accent); 
-    }
-    .live-dot.syncing { 
-      background: var(--warning); 
-      opacity: 0.8;
+      box-shadow: 0 2px 12px rgba(30, 41, 59, 0.04);
     }
 
-    .container { max-width: 900px; margin: 0 auto; padding: 16px; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.08rem;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      border: 1.5px solid var(--accent-border);
+    }
+
+    .live-sync {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--positive);
+      background: var(--sage-soft);
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      border: 1.5px solid var(--sage-border);
+      box-shadow: var(--shadow-card);
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--sage);
+    }
+
+    .live-dot.syncing {
+      background: var(--amber);
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 16px;
+    }
 
     /* Next 4 Scheduled Transactions Strip */
     .upcoming-strip-label {
-      font-size: 0.68rem;
+      font-size: 0.69rem;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.07em;
       color: var(--text-muted);
-      font-weight: 600;
+      font-weight: 700;
       margin-bottom: 8px;
+      padding: 0 2px;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
+
     .upcoming-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
+      gap: 10px;
+      margin-bottom: 16px;
     }
+
     @media (max-width: 640px) {
       .upcoming-grid {
         grid-template-columns: repeat(2, 1fr);
       }
     }
+
     .upcoming-tile {
-      background: var(--surface-elevated);
-      border: 1px solid var(--surface-border);
+      background: var(--surface);
+      border: 1.5px solid var(--accent-border);
       border-radius: var(--radius-lg);
-      padding: 10px 12px;
+      padding: 12px 13px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 4px;
+      gap: 6px;
+      box-shadow: var(--shadow-card);
     }
+
     .upcoming-tile.income-tile {
-      border-color: rgba(16, 185, 129, 0.35);
-      background: rgba(16, 185, 129, 0.06);
+      border-color: var(--sage-border);
+      background: var(--sage-soft);
     }
+
     .upcoming-date {
       font-size: 0.68rem;
       font-weight: 600;
@@ -145,185 +192,286 @@
       display: flex;
       justify-content: space-between;
     }
+
     .upcoming-payee {
-      font-size: 0.82rem;
-      font-weight: 600;
+      font-size: 0.85rem;
+      font-weight: 700;
       color: var(--text);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
+
     .upcoming-footer {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
+      align-items: center;
       margin-top: 2px;
+      gap: 4px;
     }
+
     .upcoming-acct {
-      font-size: 0.66rem;
-      color: var(--text-dim);
+      font-size: 0.64rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 55%;
+      max-width: 56%;
     }
+
+    .upcoming-tile.income-tile .upcoming-acct {
+      color: var(--positive);
+      background: #ffffff;
+      border-color: var(--sage-border);
+    }
+
     .upcoming-amt {
       font-size: 0.84rem;
-      font-weight: 600;
+      font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
 
     /* Top KPI Cards */
-    .kpi-grid { 
-      display: grid; 
-      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); 
-      gap: 10px; 
-      margin-bottom: 14px; 
-    }
-    .kpi-card { 
-      background: var(--card-bg); 
-      border: 1px solid var(--surface-border); 
-      border-radius: var(--radius-lg); 
-      padding: 14px; 
-    }
-    .kpi-card.featured { 
-      border-color: var(--accent-border); 
-      background: var(--accent-soft); 
-    }
-    .kpi-label { 
-      font-size: 0.68rem; 
-      text-transform: uppercase; 
-      color: var(--text-muted); 
-      letter-spacing: 0.06em; 
-      margin-bottom: 6px; 
-      font-weight: 600;
-    }
-    .kpi-val { 
-      font-size: 1.35rem; 
-      font-weight: 600; 
-      letter-spacing: -0.02em;
-      font-variant-numeric: tabular-nums;
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
     }
 
-    /* 3-Way Mode Switcher (Expense vs Income vs Transfer) */
+    .kpi-card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--teal-border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .kpi-card.featured {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+    }
+
+    .kpi-card:nth-child(3) {
+      border-color: var(--amber-border);
+      background: var(--amber-soft);
+    }
+
+    .kpi-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .kpi-val {
+      font-size: 1.38rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    /* 3-Way Mode Switcher */
     .mode-switcher {
       display: grid;
       grid-template-columns: 1fr 1fr 1.2fr;
-      gap: 5px;
-      background: var(--bg);
-      padding: 4px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--surface-border);
-      margin-bottom: 14px;
+      gap: 6px;
+      background: var(--surface-elevated);
+      padding: 5px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--accent-border);
+      margin-bottom: 16px;
     }
+
     .mode-btn {
-      padding: 8px 6px;
-      border: none;
-      border-radius: 4px;
+      padding: 9px 8px;
+      border: 1.5px solid transparent;
+      border-radius: var(--radius-pill);
       background: transparent;
       color: var(--text-muted);
-      font-size: 0.74rem;
+      font-size: 0.75rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.15s ease;
     }
+
     .mode-btn.active {
-      background: var(--surface-elevated);
-      color: var(--text);
-      border: 1px solid var(--surface-border);
+      background: var(--surface);
+      color: var(--accent);
+      border-color: var(--accent-border);
+      box-shadow: var(--shadow-card);
     }
+
     .mode-btn.income-active {
-      background: rgba(16, 185, 129, 0.14);
+      background: var(--sage-soft);
       color: var(--positive);
-      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-color: var(--sage-border);
+      box-shadow: var(--shadow-card);
     }
 
     /* Panels */
-    .panel { 
-      background: var(--card-bg); 
-      border: 1px solid var(--surface-border); 
-      border-radius: var(--radius-lg); 
-      padding: 16px; 
-      margin-bottom: 14px; 
+    .panel {
+      background: var(--card-bg);
+      border: 1.5px solid var(--accent-border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-card);
     }
-    .panel-header { 
-      display: flex; 
-      justify-content: space-between; 
-      align-items: center; 
-      margin-bottom: 12px; 
-      padding-bottom: 8px; 
-      border-bottom: 1px solid var(--surface-border); 
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
     }
-    .panel-title { 
-      font-size: 0.88rem; 
-      font-weight: 600; 
-      letter-spacing: 0.01em; 
+
+    .panel-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
       color: var(--text);
     }
 
-    /* Envelopes */
+    /* Envelope Cards (Bubble Style with Colored Outlines) */
+    #envelopes-container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
     .envelope-row {
-      display: flex; 
-      flex-direction: column; 
-      gap: 6px; 
-      padding: 11px 8px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.04); 
-      border-radius: var(--radius-md);
-      cursor: pointer; 
-      transition: background 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 13px 15px;
+      background: var(--surface);
+      border: 1.5px solid var(--sage-border);
+      border-radius: var(--radius-lg);
+      cursor: pointer;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
     }
-    .envelope-row:hover, .envelope-row:active { background: var(--surface-elevated); }
-    .envelope-row:last-child { border-bottom: none; }
-    .env-meta { display: flex; justify-content: space-between; align-items: center; }
-    .env-title { 
-      font-weight: 500; 
-      font-size: 0.88rem; 
-      display: flex; 
-      align-items: center; 
-      gap: 6px; 
+
+    .envelope-row:hover, .envelope-row:active {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(30, 41, 59, 0.08);
     }
-    .env-title::after { content: "›"; color: var(--text-dim); font-size: 1rem; }
-    .env-numbers { font-size: 0.8rem; font-variant-numeric: tabular-nums; }
-    .env-sub-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; }
 
-    .track { width: 100%; height: 5px; background: #232834; border-radius: 999px; overflow: hidden; }
-    .fill { height: 100%; border-radius: 999px; transition: width 0.3s; }
+    .env-tone-sage { border-color: var(--sage-border); }
+    .env-tone-coral { border-color: var(--coral-border); }
+    .env-tone-slate { border-color: var(--accent-border); }
+    .env-tone-rose { border-color: var(--rose-border); }
+    .env-tone-amber { border-color: var(--amber-border); }
+    .env-tone-teal { border-color: var(--teal-border); }
 
-    /* Accounts View (Two-Balance Cards & Debt Payoff Banner) */
+    .env-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .env-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text);
+    }
+
+    .env-title::after {
+      content: "›";
+      color: var(--text-dim);
+      font-size: 1.05rem;
+    }
+
+    .env-numbers {
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
+      font-weight: 500;
+    }
+
+    .env-sub-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+    }
+
+    .track {
+      width: 100%;
+      height: 8px;
+      background: #e9eef4;
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      transition: width 0.3s ease;
+    }
+
+    /* Accounts View */
     .debt-banner {
-      background: var(--accent-soft);
-      border: 1px solid var(--accent-border);
+      background: var(--coral-soft);
+      border: 1.5px solid var(--coral-border);
       border-radius: var(--radius-md);
-      padding: 11px 14px;
+      padding: 12px 15px;
       margin-bottom: 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-size: 0.8rem;
     }
-    .acct-card { 
-      background: var(--surface-elevated); 
-      border: 1px solid var(--surface-border); 
-      border-radius: var(--radius-md); 
-      padding: 13px 14px; 
-      margin-bottom: 8px; 
-      display: flex; 
-      justify-content: space-between; 
+
+    .acct-card {
+      background: var(--surface);
+      border: 1.5px solid var(--accent-border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
       align-items: center;
       cursor: pointer;
-      transition: border-color 0.15s, background 0.15s;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
       gap: 10px;
     }
-    .acct-card:hover, .acct-card:active {
-      border-color: var(--accent);
-      background: #232834;
+
+    .acct-card.asset-card {
+      border-color: var(--sage-border);
+      background: var(--sage-soft);
     }
+
+    .acct-card.liability-card {
+      border-color: var(--coral-border);
+    }
+
+    .acct-card:hover, .acct-card:active {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(30, 41, 59, 0.08);
+    }
+
     .acct-meta { display: flex; flex-direction: column; gap: 3px; }
-    .acct-title { font-size: 0.9rem; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    .acct-title { font-size: 0.92rem; font-weight: 700; display: flex; align-items: center; gap: 6px; }
     .acct-title::after { content: "›"; color: var(--text-dim); font-size: 1rem; }
-    .acct-type { font-size: 0.72rem; color: var(--text-muted); }
+    .acct-type { font-size: 0.72rem; color: var(--text-muted); font-weight: 500; }
     .acct-balances { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
-    .acct-amt { font-size: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .acct-amt { font-size: 1.02rem; font-weight: 700; font-variant-numeric: tabular-nums; }
     .acct-cleared-line {
       font-size: 0.71rem;
       color: var(--text-muted);
@@ -331,37 +479,41 @@
     }
     .acct-pending-pill {
       color: var(--warning);
-      font-weight: 600;
+      font-weight: 700;
     }
 
-    /* Filter Controls in History View */
+    /* Filter Controls */
     .filter-controls {
-      display: grid; 
-      grid-template-columns: 1fr 1fr; 
-      gap: 10px; 
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
       margin-bottom: 12px;
     }
     @media (max-width: 600px) {
       .filter-controls { grid-template-columns: 1fr; }
     }
+
     .search-input {
-      width: 100%; 
-      background: var(--bg); 
-      border: 1px solid var(--surface-border);
-      color: var(--text); 
-      padding: 9px 12px; 
-      border-radius: var(--radius-md); 
-      font-size: 0.82rem; 
-      outline: none; 
+      width: 100%;
+      background: var(--surface-elevated);
+      border: 1.5px solid var(--accent-border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.84rem;
+      outline: none;
       margin-bottom: 12px;
     }
-    .search-input:focus { border-color: var(--accent); }
+    .search-input:focus {
+      border-color: var(--accent);
+      background: #ffffff;
+    }
 
-    /* Chunk Pagination Buttons at Bottom of History */
+    /* Chunk Pagination Buttons */
     .chunk-actions-box {
       margin-top: 14px;
       padding-top: 12px;
-      border-top: 1px solid var(--surface-border);
+      border-top: 1px solid #e2e8f0;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -369,24 +521,19 @@
     }
     .btn-load-more {
       width: 100%;
-      background: var(--surface-elevated);
-      border: 1px solid var(--accent-border);
-      color: var(--text);
-      padding: 10px 14px;
-      border-radius: var(--radius-md);
+      background: var(--accent-soft);
+      border: 1.5px solid var(--accent-border);
+      color: var(--accent);
+      padding: 11px 14px;
+      border-radius: var(--radius-pill);
       font-size: 0.82rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
     }
     .btn-load-more:hover:not(:disabled) {
-      background: #232834;
-      border-color: var(--accent);
+      background: #e1ecf6;
     }
-    .btn-load-more:disabled {
-      opacity: 0.6;
-      cursor: default;
-    }
+    .btn-load-more:disabled { opacity: 0.6; cursor: default; }
     .btn-load-archive {
       background: none;
       border: none;
@@ -395,9 +542,6 @@
       text-decoration: underline;
       cursor: pointer;
       padding: 4px 8px;
-    }
-    .btn-load-archive:hover {
-      color: var(--accent);
     }
 
     /* Trends View */
@@ -409,19 +553,18 @@
     }
     .range-pill {
       background: var(--surface-elevated);
-      border: 1px solid var(--surface-border);
+      border: 1.5px solid var(--accent-border);
       color: var(--text-muted);
-      padding: 6px 11px;
-      border-radius: 16px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
       font-size: 0.74rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
     .range-pill.active {
-      background: var(--accent-soft);
+      background: var(--accent);
       border-color: var(--accent);
-      color: var(--text);
+      color: #ffffff;
     }
     .date-range-row {
       display: grid;
@@ -433,8 +576,8 @@
       position: relative;
       width: 100%;
       height: 270px;
-      background: var(--bg);
-      border: 1px solid var(--surface-border);
+      background: var(--surface-elevated);
+      border: 1.5px solid var(--teal-border);
       border-radius: var(--radius-md);
       padding: 12px;
       margin-bottom: 14px;
@@ -443,48 +586,64 @@
     /* Detail View */
     .detail-nav { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
     .back-btn {
-      background: var(--surface-elevated); 
-      border: 1px solid var(--surface-border); 
-      color: var(--text);
-      padding: 7px 12px; 
-      border-radius: var(--radius-md); 
-      font-size: 0.78rem; 
-      font-weight: 600; 
+      background: var(--surface);
+      border: 1.5px solid var(--accent-border);
+      color: var(--accent);
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 700;
       cursor: pointer;
+      box-shadow: var(--shadow-card);
     }
+
     .month-header {
-      font-size: 0.74rem; 
-      text-transform: uppercase; 
-      letter-spacing: 0.06em; 
-      color: var(--text-muted);
-      padding: 8px 0 4px; 
-      font-weight: 600; 
-      border-bottom: 1px solid var(--surface-border); 
-      margin-top: 14px; 
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      padding: 8px 10px 6px;
+      font-weight: 700;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: 10px;
+      margin-top: 14px;
       margin-bottom: 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
 
-    /* Transaction Items */
-    .tx-item { 
-      display: flex; 
-      justify-content: space-between; 
-      align-items: center; 
-      padding: 9px 0; 
-      border-bottom: 1px solid rgba(255, 255, 255, 0.03); 
+    /* Transaction Bubbles */
+    .tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      background: var(--surface);
+      border: 1.5px solid var(--teal-border);
+      border-radius: 14px;
       gap: 8px;
+      box-shadow: 0 2px 6px rgba(30, 41, 59, 0.03);
     }
-    .tx-item:last-child { border-bottom: none; }
+    .tx-item:last-child { margin-bottom: 0; }
     .tx-item.cleared-tx { opacity: 1; }
-    .tx-item.pending-tx { opacity: 0.55; }
-    .tx-item.scheduled-tx { opacity: 0.55; }
+    .tx-item.pending-tx {
+      opacity: 0.78;
+      border-color: var(--amber-border);
+      background: var(--amber-soft);
+      border-style: dashed;
+    }
+    .tx-item.scheduled-tx {
+      opacity: 0.85;
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+      border-style: dashed;
+    }
     .tx-left { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
-    .tx-payee { font-size: 0.84rem; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .tx-item.pending-tx .tx-payee,
-    .tx-item.scheduled-tx .tx-payee { font-weight: 500; }
-    .tx-sub { font-size: 0.7rem; color: var(--text-dim); }
+    .tx-payee { font-size: 0.85rem; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .tx-sub { font-size: 0.7rem; color: var(--text-muted); }
     .tx-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .tx-amt-stack {
       display: flex;
@@ -493,37 +652,37 @@
       gap: 2px;
       margin-right: 2px;
     }
-    .tx-amt { font-size: 0.86rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .tx-amt { font-size: 0.87rem; font-weight: 700; font-variant-numeric: tabular-nums; }
     .tx-running-bal {
       font-size: 0.68rem;
       color: var(--text-muted);
       font-variant-numeric: tabular-nums;
     }
-    .tx-running-bal.projected {
-      color: var(--accent);
-    }
+    .tx-running-bal.projected { color: var(--accent); font-weight: 600; }
+
     .tag-scheduled-pill {
-      background: var(--accent-soft);
-      color: #60a5fa;
-      padding: 1px 5px;
-      border-radius: 4px;
-      font-size: 0.62rem;
-      font-weight: 600;
+      background: #ffffff;
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      padding: 1px 6px;
+      border-radius: var(--radius-pill);
+      font-size: 0.6rem;
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.03em;
     }
     .tag-staged-pill {
-      background: rgba(245, 158, 11, 0.16);
+      background: var(--amber-soft);
       color: var(--warning);
-      padding: 1px 5px;
-      border-radius: 4px;
-      font-size: 0.62rem;
-      font-weight: 600;
+      border: 1px solid var(--amber-border);
+      padding: 1px 6px;
+      border-radius: var(--radius-pill);
+      font-size: 0.6rem;
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.03em;
     }
 
-    /* Pending Checkbox Button in History */
     .pending-check-wrap {
       display: flex;
       align-items: center;
@@ -534,89 +693,70 @@
     .pending-checkbox {
       width: 17px;
       height: 17px;
-      accent-color: var(--warning);
+      accent-color: var(--amber);
       cursor: pointer;
     }
 
     .btn-tx-action {
-      background: transparent;
-      border: 1px solid var(--surface-border);
-      color: var(--text-dim);
-      width: 24px;
-      height: 24px;
-      border-radius: 5px;
+      background: var(--surface);
+      border: 1.5px solid var(--accent-border);
+      color: var(--accent);
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
       font-size: 0.72rem;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
-    .btn-tx-action.edit:hover, .btn-tx-action.edit:active {
-      border-color: var(--accent);
-      color: var(--accent);
-      background: var(--accent-soft);
-    }
-    .btn-tx-action.del:hover, .btn-tx-action.del:active {
-      border-color: var(--negative);
+    .btn-tx-action.del {
+      border-color: var(--rose-border);
       color: var(--negative);
-      background: rgba(239, 68, 68, 0.12);
     }
 
     /* Form & Chips */
     .form-group { margin-bottom: 12px; position: relative; }
-    .form-group label { 
-      display: block; 
-      font-size: 0.72rem; 
-      color: var(--text-muted); 
-      margin-bottom: 5px; 
-      font-weight: 600; 
-      text-transform: uppercase; 
+    .form-group label {
+      display: block;
+      font-size: 0.71rem;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      font-weight: 700;
+      text-transform: uppercase;
       letter-spacing: 0.04em;
     }
     input[type="text"], input[type="number"], input[type="date"], select {
-      width: 100%; 
-      background: var(--bg); 
-      border: 1px solid var(--surface-border);
-      color: var(--text); 
-      padding: 10px 12px; 
-      border-radius: var(--radius-md); 
-      font-size: 0.85rem; 
+      width: 100%;
+      background: var(--surface-elevated);
+      border: 1.5px solid var(--accent-border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      font-size: 0.86rem;
       outline: none;
     }
-    input:focus, select:focus { border-color: var(--accent); }
+    input:focus, select:focus {
+      border-color: var(--accent);
+      background: #ffffff;
+    }
 
-    /* Pending Checkbox Row on Log Spend Forms */
     .pending-form-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: var(--surface-elevated);
-      border: 1px solid var(--surface-border);
+      background: var(--amber-soft);
+      border: 1.5px solid var(--amber-border);
       border-radius: var(--radius-md);
       padding: 10px 12px;
       margin-bottom: 14px;
       cursor: pointer;
     }
-    .pending-form-row span {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--text);
-    }
-    .pending-form-row small {
-      display: block;
-      font-size: 0.69rem;
-      color: var(--text-muted);
-      font-weight: 400;
-    }
-    .pending-form-row input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--warning);
-      cursor: pointer;
-    }
+    .pending-form-row span { font-size: 0.8rem; font-weight: 700; color: var(--text); }
+    .pending-form-row small { display: block; font-size: 0.69rem; color: var(--text-muted); }
+    .pending-form-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--amber); cursor: pointer; }
 
-    /* Payee Autocomplete Dropdown */
+    /* Payee Autocomplete */
     .autocomplete-list {
       display: none;
       position: absolute;
@@ -624,217 +764,214 @@
       left: 0;
       right: 0;
       margin-top: 4px;
-      background: var(--surface-elevated);
-      border: 1px solid var(--accent-border);
+      background: var(--surface);
+      border: 1.5px solid var(--accent-border);
       border-radius: var(--radius-md);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      box-shadow: var(--shadow-float);
       z-index: 90;
       max-height: 220px;
       overflow-y: auto;
     }
-    .autocomplete-list.open {
-      display: block;
-    }
+    .autocomplete-list.open { display: block; }
     .autocomplete-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding: 10px 12px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      border-bottom: 1px solid #eef2f6;
       cursor: pointer;
-      transition: background 0.12s ease;
     }
-    .autocomplete-item:last-child {
-      border-bottom: none;
-    }
-    .autocomplete-item:hover, .autocomplete-item:active {
-      background: #252b38;
-    }
-    .ac-name {
-      font-size: 0.86rem;
-      font-weight: 600;
-      color: var(--text);
-    }
-    .ac-name mark {
-      background: transparent;
-      color: var(--accent);
-      font-weight: 700;
-    }
+    .autocomplete-item:last-child { border-bottom: none; }
+    .autocomplete-item:hover { background: var(--accent-soft); }
+    .ac-name { font-size: 0.86rem; font-weight: 600; color: var(--text); }
+    .ac-name mark { background: transparent; color: var(--accent); font-weight: 800; }
     .ac-meta {
-      font-size: 0.7rem;
-      color: var(--text-muted);
-      background: var(--bg);
-      padding: 2px 7px;
-      border-radius: 4px;
-      border: 1px solid var(--surface-border);
+      font-size: 0.68rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--accent-border);
     }
 
     /* Chips */
-    .chip-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; }
+    .chip-scroll { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; }
     .chip {
-      background: var(--surface-elevated); 
-      border: 1px solid var(--surface-border); 
-      color: var(--text); 
-      padding: 6px 12px;
-      border-radius: 16px; 
-      font-size: 0.76rem; 
-      white-space: nowrap; 
-      cursor: pointer; 
-      font-weight: 500;
-      transition: border-color 0.15s, background 0.15s;
+      background: var(--teal-soft);
+      border: 1.5px solid var(--teal-border);
+      color: var(--text);
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 0.76rem;
+      white-space: nowrap;
+      cursor: pointer;
+      font-weight: 600;
     }
-    .chip:hover, .chip:active { border-color: var(--accent); background: #232834; }
+    .chip:hover { background: #e2f0ef; }
 
     .btn {
-      width: 100%; 
-      background: var(--accent); 
-      color: #ffffff; 
+      width: 100%;
+      background: var(--accent);
+      color: #ffffff;
       border: none;
-      padding: 12px; 
-      border-radius: var(--radius-md); 
-      font-weight: 600; 
-      font-size: 0.88rem; 
+      padding: 13px;
+      border-radius: var(--radius-pill);
+      font-weight: 700;
+      font-size: 0.9rem;
       cursor: pointer;
-      transition: background 0.15s ease;
+      box-shadow: var(--shadow-card);
     }
     .btn:hover { background: var(--accent-hover); }
-    .btn.income-btn {
-      background: var(--positive);
-      color: #062118;
-    }
+    .btn.income-btn { background: var(--sage); color: #ffffff; }
 
-    /* Split Toggle Box */
     .split-toggle-box {
-      background: var(--surface-elevated); 
-      border: 1px solid var(--surface-border); 
+      background: var(--teal-soft);
+      border: 1.5px solid var(--teal-border);
       border-radius: var(--radius-md);
-      padding: 12px; 
+      padding: 12px;
       margin-bottom: 12px;
     }
     .split-header { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
 
-    /* Bill Cards & Badges */
-    .bill-group { 
-      margin-bottom: 14px; 
-      border: 1px solid var(--surface-border); 
-      border-radius: var(--radius-md); 
-      overflow: hidden; 
+    /* Bill Cards */
+    .bill-group {
+      margin-bottom: 14px;
+      border: 1.5px solid var(--accent-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: var(--surface);
+      box-shadow: var(--shadow-card);
     }
-    .bill-group-header { 
-      background: var(--surface-elevated); 
-      padding: 9px 12px; 
-      font-size: 0.78rem; 
-      font-weight: 600; 
-      display: flex; 
-      justify-content: space-between; 
+    .bill-group-header {
+      background: var(--accent-soft);
+      padding: 10px 14px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
       color: var(--text);
+      border-bottom: 1px solid var(--accent-border);
     }
-    .bill-item { 
-      display: flex; 
-      justify-content: space-between; 
-      align-items: center; 
-      padding: 10px 12px; 
-      border-bottom: 1px solid rgba(255, 255, 255, 0.03); 
-      font-size: 0.82rem; 
+    .bill-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border-bottom: 1px solid #eef2f6;
+      font-size: 0.82rem;
       color: var(--text);
     }
     .bill-item:last-child { border-bottom: none; }
-    .bill-item.cleared { opacity: 0.5; }
+    .bill-item.cleared { opacity: 0.55; }
     .bill-right { display: flex; align-items: center; gap: 8px; }
-    .tag-auto { 
-      background: var(--accent-soft); 
-      color: #60a5fa; 
-      padding: 2px 6px; 
-      border-radius: 4px; 
-      font-size: 0.65rem; 
-      font-weight: 600; 
+    .tag-auto {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      padding: 1px 7px;
+      border-radius: var(--radius-pill);
+      font-size: 0.64rem;
+      font-weight: 700;
     }
-    .tag-manual { 
-      background: rgba(239, 68, 68, 0.16); 
-      color: #f87171; 
-      padding: 2px 6px; 
-      border-radius: 4px; 
-      font-size: 0.65rem; 
-      font-weight: 600; 
+    .tag-manual {
+      background: var(--rose-soft);
+      color: var(--negative);
+      border: 1px solid var(--rose-border);
+      padding: 1px 7px;
+      border-radius: var(--radius-pill);
+      font-size: 0.64rem;
+      font-weight: 700;
     }
     .tag-status-cleared {
-      background: rgba(16, 185, 129, 0.16);
-      color: #34d399;
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-size: 0.65rem;
-      font-weight: 600;
+      background: var(--sage-soft);
+      color: var(--positive);
+      border: 1px solid var(--sage-border);
+      padding: 1px 7px;
+      border-radius: var(--radius-pill);
+      font-size: 0.64rem;
+      font-weight: 700;
     }
     .tag-status-pending {
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--text-muted);
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-size: 0.65rem;
-      font-weight: 500;
+      background: var(--amber-soft);
+      color: var(--warning);
+      border: 1px solid var(--amber-border);
+      padding: 1px 7px;
+      border-radius: var(--radius-pill);
+      font-size: 0.64rem;
+      font-weight: 600;
     }
     .btn-manual-pay {
       background: var(--accent);
       color: #ffffff;
       border: none;
-      padding: 4px 8px;
-      border-radius: 4px;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
       font-size: 0.7rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
     }
-    .btn-manual-pay:hover { background: var(--accent-hover); }
 
-    /* Bottom Navigation Dock */
+    /* Floating Pill Bottom Navigation Dock */
     .nav-dock {
-      position: fixed; 
-      bottom: 0; 
-      left: 0; 
-      right: 0; 
-      height: 62px;
-      background: rgba(22, 25, 32, 0.96); 
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--surface-border); 
-      display: flex; 
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 680px;
+      height: 64px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(14px);
+      border: 1.5px solid var(--accent-border);
+      border-radius: var(--radius-pill);
+      display: flex;
       justify-content: space-around;
-      align-items: center; 
-      z-index: 50; 
-      padding: 0 4px;
+      align-items: center;
+      z-index: 50;
+      padding: 0 8px;
+      box-shadow: var(--shadow-float);
     }
+
     .nav-item {
-      display: flex; 
-      flex-direction: column; 
-      align-items: center; 
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       gap: 3px;
-      color: var(--text-muted); 
-      font-size: 0.65rem; 
-      cursor: pointer; 
-      border: none; 
-      background: none; 
+      color: var(--text-muted);
+      font-size: 0.64rem;
+      cursor: pointer;
+      border: none;
+      background: none;
       flex: 1;
-      font-weight: 500;
+      font-weight: 600;
+      padding: 6px 2px;
+      border-radius: var(--radius-pill);
     }
-    .nav-item.active { 
-      color: var(--text); 
-      font-weight: 600; 
+
+    .nav-item.active {
+      color: var(--accent);
+      font-weight: 700;
+      background: var(--accent-soft);
     }
+
     .nav-item.active svg { stroke: var(--accent); }
-    .nav-item svg { width: 18px; height: 18px; }
+    .nav-item svg { width: 19px; height: 19px; }
 
     #toast {
-      display: none; 
-      position: fixed; 
-      top: 14px; 
-      left: 50%; 
+      display: none;
+      position: fixed;
+      top: 16px;
+      left: 50%;
       transform: translateX(-50%);
-      background: var(--surface-elevated); 
-      color: var(--text); 
-      border: 1px solid var(--surface-border);
-      padding: 8px 16px; 
-      border-radius: 20px; 
-      font-size: 0.78rem; 
-      font-weight: 500; 
+      background: var(--sage-soft);
+      color: var(--positive);
+      border: 1.5px solid var(--sage-border);
+      padding: 9px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 700;
       z-index: 100;
+      box-shadow: var(--shadow-float);
     }
 
     /* Modals */
@@ -842,110 +979,81 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(9, 11, 15, 0.78);
+      background: rgba(30, 41, 59, 0.35);
       backdrop-filter: blur(4px);
       z-index: 200;
       align-items: center;
       justify-content: center;
       padding: 20px;
     }
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
     .modal-card {
-      background: var(--surface-elevated);
-      border: 1px solid var(--surface-border);
-      border-radius: var(--radius-lg);
+      background: var(--surface);
+      border: 1.5px solid var(--accent-border);
+      border-radius: 22px;
       max-width: 400px;
       width: 100%;
-      padding: 20px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+      padding: 22px;
+      box-shadow: var(--shadow-float);
     }
     .modal-badge {
       display: inline-block;
-      background: rgba(245, 158, 11, 0.16);
+      background: var(--amber-soft);
       color: var(--warning);
-      font-size: 0.7rem;
+      border: 1px solid var(--amber-border);
+      font-size: 0.68rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      padding: 3px 8px;
-      border-radius: 4px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
       margin-bottom: 10px;
     }
     .modal-badge.danger {
-      background: rgba(239, 68, 68, 0.16);
+      background: var(--rose-soft);
       color: var(--negative);
+      border-color: var(--rose-border);
     }
     .modal-badge.info {
       background: var(--accent-soft);
       color: var(--accent);
+      border-color: var(--accent-border);
     }
-    .modal-title {
-      font-size: 1rem;
-      font-weight: 600;
-      color: var(--text);
-      margin-bottom: 6px;
-    }
-    .modal-body {
-      font-size: 0.84rem;
-      color: var(--text-muted);
-      line-height: 1.45;
-      margin-bottom: 14px;
-    }
+    .modal-title { font-size: 1.04rem; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+    .modal-body { font-size: 0.84rem; color: var(--text-muted); line-height: 1.45; margin-bottom: 14px; }
     .modal-match-box {
-      background: var(--bg);
-      border: 1px solid var(--surface-border);
+      background: var(--surface-elevated);
+      border: 1.5px solid var(--teal-border);
       border-radius: var(--radius-md);
       padding: 10px 12px;
       margin-bottom: 14px;
       font-size: 0.8rem;
     }
-    .modal-match-row {
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 4px;
-    }
+    .modal-match-row { display: flex; justify-content: space-between; margin-bottom: 4px; }
     .modal-match-row:last-child { margin-bottom: 0; }
-    .modal-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
+    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .btn-modal-no {
-      background: var(--surface);
+      background: var(--surface-elevated);
       color: var(--text);
-      border: 1px solid var(--surface-border);
+      border: 1.5px solid var(--accent-border);
       padding: 10px;
-      border-radius: var(--radius-md);
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-modal-no:hover {
-      background: #232834;
-    }
-    .btn-modal-yes {
-      background: var(--warning);
-      color: #0f1115;
-      border: none;
-      padding: 10px;
-      border-radius: var(--radius-md);
+      border-radius: var(--radius-pill);
       font-size: 0.84rem;
       font-weight: 700;
       cursor: pointer;
     }
-    .btn-modal-yes.danger {
-      background: var(--negative);
+    .btn-modal-yes {
+      background: var(--amber);
       color: #ffffff;
+      border: none;
+      padding: 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .btn-modal-yes.primary {
-      background: var(--accent);
-      color: #ffffff;
-    }
-    .btn-modal-yes:hover {
-      opacity: 0.92;
-    }
+    .btn-modal-yes.danger { background: var(--rose); }
+    .btn-modal-yes.primary { background: var(--accent); }
   </style>
 </head>
 <body>
@@ -1043,7 +1151,7 @@
       <div class="kpi-grid">
         <div class="kpi-card featured">
           <div class="kpi-label">Safe to Spend Per Day</div>
-          <div class="kpi-val" id="kpi-daily" style="color: var(--accent);">$0.00<span style="font-size: 0.72rem; font-weight: normal; color: var(--text-muted);">/day</span></div>
+          <div class="kpi-val" id="kpi-daily" style="color: var(--accent);">$0.00<span style="font-size: 0.72rem; font-weight: 500; color: var(--text-muted);">/day</span></div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Remaining to Spend</div>
@@ -1051,7 +1159,7 @@
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Days in Cycle</div>
-          <div class="kpi-val" id="kpi-days">--</div>
+          <div class="kpi-val" id="kpi-days" style="color: var(--warning);">--</div>
         </div>
       </div>
 
@@ -1069,8 +1177,8 @@
     <!-- VIEW 2: ENVELOPE DETAIL / HISTORY DRILLDOWN -->
     <div id="view-detail" class="view-panel" style="display: none;">
       <div class="detail-nav">
-        <button class="back-btn" onclick="closeEnvelopeDetail()">← Back to Dashboard</button>
-        <h2 style="font-size: 1rem; font-weight: 600;" id="detail-env-title">Envelope Details</h2>
+        <button class="back-btn" onclick="closeEnvelopeDetail()">← Back</button>
+        <h2 style="font-size: 1.05rem; font-weight: 700;" id="detail-env-title">Envelope Details</h2>
       </div>
 
       <div class="kpi-grid">
@@ -1091,7 +1199,7 @@
       <div class="panel">
         <div class="panel-header">
           <span class="panel-title">Transaction History</span>
-          <span style="font-size: 0.74rem; color: var(--text-muted);">Current & Previous Month</span>
+          <span style="font-size: 0.74rem; color: var(--text-muted);">Upcoming, Current &amp; Previous</span>
         </div>
         <div id="detail-tx-container">
           <p style="color: var(--text-muted); font-size: 0.85rem;">Loading transactions...</p>
@@ -1099,7 +1207,7 @@
       </div>
     </div>
 
-    <!-- VIEW 3: DEDICATED FILTERABLE TRANSACTIONS LIST WITH 3-MONTH CHUNKING -->
+    <!-- VIEW 3: DEDICATED FILTERABLE TRANSACTIONS LIST -->
     <div id="view-transactions" class="view-panel" style="display: none;">
       <div class="panel">
         <div class="panel-header">
@@ -1107,14 +1215,14 @@
             <span class="panel-title">Transaction History</span>
             <span id="tx-summary-tag" style="font-size:0.72rem; color:var(--text-muted); margin-left:8px;"></span>
           </div>
-          <button style="background:none; border:none; color:var(--accent); font-size:0.75rem; font-weight:600; cursor:pointer;" onclick="resetTxFilters()">Reset All</button>
+          <button style="background:none; border:none; color:var(--accent); font-size:0.76rem; font-weight:700; cursor:pointer;" onclick="resetTxFilters()">Reset All</button>
         </div>
 
         <input type="text" class="search-input" id="filter-payee" placeholder="Search payee or notes (e.g. Walmart, Evergy)" oninput="applyTxFilters()">
 
         <div class="filter-controls">
           <div>
-            <label style="font-size:0.7rem; color:var(--text-muted); display:block; margin-bottom:4px; font-weight:600; text-transform:uppercase;">Filter by Envelope:</label>
+            <label style="font-size:0.7rem; color:var(--text-muted); display:block; margin-bottom:4px; font-weight:700; text-transform:uppercase;">Filter by Envelope:</label>
             <select id="filter-envelope" onchange="applyTxFilters()">
               <option value="ALL">All Envelopes</option>
               <option value="Groceries">Groceries</option>
@@ -1142,7 +1250,7 @@
             </select>
           </div>
           <div>
-            <label style="font-size:0.7rem; color:var(--text-muted); display:block; margin-bottom:4px; font-weight:600; text-transform:uppercase;">Filter by Account:</label>
+            <label style="font-size:0.7rem; color:var(--text-muted); display:block; margin-bottom:4px; font-weight:700; text-transform:uppercase;">Filter by Account:</label>
             <select id="filter-account" onchange="applyTxFilters()">
               <option value="ALL">All Accounts</option>
               <option value="Chase">Chase</option>
@@ -1159,7 +1267,7 @@
         </div>
 
         <div style="font-size: 0.7rem; color: var(--text-muted); margin-bottom: 10px;">
-          Bright = Cleared • Dim = Pending (checked) or Next Scheduled Rotation
+          Solid Teal = Cleared • Dashed Amber = Pending • Dashed Blue = Scheduled
         </div>
 
         <div id="master-tx-container">
@@ -1173,7 +1281,7 @@
       </div>
     </div>
 
-    <!-- VIEW 4: MASTER ACCOUNT BALANCES (BUDGET VS BANK CLEARED BALANCE) -->
+    <!-- VIEW 4: MASTER ACCOUNT BALANCES -->
     <div id="view-accounts" class="view-panel" style="display: none;">
       <div class="panel">
         <div class="panel-header">
@@ -1187,7 +1295,7 @@
       </div>
     </div>
 
-    <!-- VIEW 5: ITEMISED MONTHLY BILLS & RECURRING CHARGES -->
+    <!-- VIEW 5: ITEMISED MONTHLY BILLS -->
     <div id="view-bills" class="view-panel" style="display: none;">
       <div class="kpi-grid">
         <div class="kpi-card featured">
@@ -1215,11 +1323,11 @@
       </div>
     </div>
 
-    <!-- VIEW 6: SPENDING & INCOME TRENDS (SERVER-COMPUTED ON DEMAND) -->
+    <!-- VIEW 6: SPENDING & INCOME TRENDS -->
     <div id="view-trends" class="view-panel" style="display: none;">
       <div class="panel">
         <div class="panel-header">
-          <span class="panel-title">Spending & Income Trends</span>
+          <span class="panel-title">Spending &amp; Income Trends</span>
           <span id="trends-grouping-tag" style="font-size:0.72rem; color:var(--text-muted);">Monthly View</span>
         </div>
 
@@ -1254,7 +1362,7 @@
           </select>
         </div>
 
-        <label style="font-size:0.7rem; color:var(--text-muted); margin-bottom:6px; display:block; font-weight:600; text-transform:uppercase;">Timeframe Preset:</label>
+        <label style="font-size:0.7rem; color:var(--text-muted); margin-bottom:6px; display:block; font-weight:700; text-transform:uppercase;">Timeframe Preset:</label>
         <div class="range-pills">
           <button type="button" class="range-pill" data-range="30" onclick="setTrendsPreset(30, this)">30 Days</button>
           <button type="button" class="range-pill" data-range="90" onclick="setTrendsPreset(90, this)">90 Days</button>
@@ -1265,11 +1373,11 @@
 
         <div class="date-range-row">
           <div>
-            <label style="font-size:0.68rem; color:var(--text-muted); display:block; margin-bottom:4px; font-weight:600; text-transform:uppercase;">Start Date</label>
+            <label style="font-size:0.68rem; color:var(--text-muted); display:block; margin-bottom:4px; font-weight:700; text-transform:uppercase;">Start Date</label>
             <input type="date" id="trends-start" onchange="onCustomTrendDateChange()">
           </div>
           <div>
-            <label style="font-size:0.68rem; color:var(--text-muted); display:block; margin-bottom:4px; font-weight:600; text-transform:uppercase;">End Date</label>
+            <label style="font-size:0.68rem; color:var(--text-muted); display:block; margin-bottom:4px; font-weight:700; text-transform:uppercase;">End Date</label>
             <input type="date" id="trends-end" onchange="onCustomTrendDateChange()">
           </div>
         </div>
@@ -1303,20 +1411,19 @@
           <span style="font-size:0.74rem; color:var(--text-muted);" id="offline-status-indicator">Future dates auto-stage</span>
         </div>
 
-        <!-- 3-WAY MODE SWITCHER: EXPENSE VS INCOME VS TRANSFER -->
         <div class="mode-switcher">
           <button type="button" class="mode-btn active" id="mode-expense-btn" onclick="setEntryMode('expense')">Log Expense</button>
           <button type="button" class="mode-btn" id="mode-income-btn" onclick="setEntryMode('income')">Log Income</button>
-          <button type="button" class="mode-btn" id="mode-transfer-btn" onclick="setEntryMode('transfer')">Transfer / Pay Card</button>
+          <button type="button" class="mode-btn" id="mode-transfer-btn" onclick="setEntryMode('transfer')">Transfer / Pay</button>
         </div>
 
-        <!-- 1. EXPENSE FORM SECTION -->
+        <!-- 1. EXPENSE FORM -->
         <div id="expense-mode-section">
-          <label style="font-size:0.7rem; color:var(--text-muted); margin-bottom:6px; display:block; font-weight:600; text-transform:uppercase;">Quick Select (Most Visited):</label>
+          <label style="font-size:0.7rem; color:var(--text-muted); margin-bottom:6px; display:block; font-weight:700; text-transform:uppercase;">Quick Select (Most Visited):</label>
           <div class="chip-scroll" id="dynamic-chips">
             <div class="chip" onclick="setPayee('Wal-Mart', 'Groceries', 'USAA Credit Card')">Wal-Mart</div>
             <div class="chip" onclick="setPayee('Amazon', 'Teaching', 'USAA Credit Card')">Amazon</div>
-            <div class="chip" onclick="setPayee('B&B Theaters', 'Entertainment', 'USAA Credit Card')">B&B Theaters</div>
+            <div class="chip" onclick="setPayee('B&B Theaters', 'Entertainment', 'USAA Credit Card')">B&amp;B Theaters</div>
             <div class="chip" onclick="setPayee('Aldi', 'Groceries', 'Chase')">Aldi</div>
             <div class="chip" onclick="setPayee('Caseys', 'Car', 'Chase')">Caseys</div>
             <div class="chip" onclick="setPayee('McDonald\'s', 'Food', 'Chase')">McDonald's</div>
@@ -1374,13 +1481,12 @@
               </select>
             </div>
 
-            <!-- SPLIT TOGGLE -->
             <div class="split-toggle-box">
               <div class="split-header" onclick="toggleSplitMode()">
-                <span style="font-size:0.78rem; font-weight:600;" id="split-toggle-text">+ Split Between 2 Envelopes</span>
+                <span style="font-size:0.78rem; font-weight:700;" id="split-toggle-text">+ Split Between 2 Envelopes</span>
                 <span id="split-arrow" style="font-size:0.75rem; color:var(--text-muted);">▼</span>
               </div>
-              
+
               <div id="split-fields" style="display:none; margin-top:12px;">
                 <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:8px;">
                   <div>
@@ -1470,9 +1576,9 @@
           </form>
         </div>
 
-        <!-- 2. INCOME / EXTERNAL MONEY IN SECTION -->
+        <!-- 2. INCOME FORM -->
         <div id="income-mode-section" style="display: none;">
-          <label style="font-size:0.7rem; color:var(--text-muted); margin-bottom:6px; display:block; font-weight:600; text-transform:uppercase;">Quick Income Presets:</label>
+          <label style="font-size:0.7rem; color:var(--text-muted); margin-bottom:6px; display:block; font-weight:700; text-transform:uppercase;">Quick Income Presets:</label>
           <div class="chip-scroll">
             <div class="chip" onclick="setIncomePreset('Interest Paid', 'USAA Savings', 'Monthly account interest')">Savings Interest</div>
             <div class="chip" onclick="setIncomePreset('Interest Paid', 'USAA Checking', 'Checking account interest')">Checking Interest</div>
@@ -1528,9 +1634,9 @@
           </form>
         </div>
 
-        <!-- 3. TRANSFER / PAY CARD SECTION -->
+        <!-- 3. TRANSFER FORM -->
         <div id="transfer-mode-section" style="display: none;">
-          <label style="font-size:0.7rem; color:var(--text-muted); margin-bottom:6px; display:block; font-weight:600; text-transform:uppercase;">Quick Presets:</label>
+          <label style="font-size:0.7rem; color:var(--text-muted); margin-bottom:6px; display:block; font-weight:700; text-transform:uppercase;">Quick Presets:</label>
           <div class="chip-scroll">
             <div class="chip" onclick="setTransferPreset('USAA Checking', 'Chase')">Pay Chase</div>
             <div class="chip" onclick="setTransferPreset('USAA Checking', 'USAA Credit Card')">Pay USAA CC</div>
@@ -1596,7 +1702,7 @@
     </div>
   </div>
 
-  <!-- Bottom Navigation Dock -->
+  <!-- Floating Pill Bottom Navigation Dock -->
   <div class="nav-dock">
     <button class="nav-item active" id="nav-dashboard" onclick="switchNav('dashboard', this)">
       <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>
@@ -1628,7 +1734,16 @@
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwcji2U6WNFANj6miEgsuG4bGHZf8xJb2LctDtMVE6qMlls1D-iURCJhmZfbu6z_v_s/exec";
     const CACHE_KEY = "aegis_snapshot_v4";
     const LIFESTYLE = ["Groceries", "Food", "Car", "Entertainment", "Beauty/Clothes", "House", "Miscellaneous"];
-    
+
+    const ENVELOPE_TONES = [
+      { cls: "env-tone-sage", bar: "#6b9e78" },
+      { cls: "env-tone-coral", bar: "#d99172" },
+      { cls: "env-tone-slate", bar: "#5b82a8" },
+      { cls: "env-tone-rose", bar: "#c96f7b" },
+      { cls: "env-tone-teal", bar: "#579692" },
+      { cls: "env-tone-amber", bar: "#c9974c" }
+    ];
+
     const PAYCHECK_SCHEDULE = [
       { day: 1,  payee: "Air Force Pay", envelope: "Income", account: "USAA Checking", amount: 4437.00, isIncome: true },
       { day: 15, payee: "Air Force Pay", envelope: "Income", account: "USAA Checking", amount: 2437.00, isIncome: true },
@@ -1800,7 +1915,6 @@
       }
     }
 
-    /* Fast GitHub CDN snapshot loader */
     async function loadStaticGitHubSnapshot() {
       try {
         const res = await fetch(`./snapshot.json?t=${Date.now()}`, { cache: "no-store" });
@@ -1844,7 +1958,6 @@
       return `${showNeg ? '-' : ''}$${Math.abs(num).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
     }
 
-    /* INCREMENTAL 3-MONTH CHUNK LOADER ("SHOW 3 MORE MONTHS" IN HISTORY) */
     async function loadMoreHistoryChunk() {
       if (isLoadingChunk || !hasMoreHistory) return;
       isLoadingChunk = true;
@@ -1864,9 +1977,7 @@
         const incoming = data.transactions || [];
         const existingRowNums = new Set(rawTransactions.map(t => t.rowNum));
         incoming.forEach(t => {
-          if (!existingRowNums.has(t.rowNum)) {
-            rawTransactions.push(t);
-          }
+          if (!existingRowNums.has(t.rowNum)) rawTransactions.push(t);
         });
 
         rawTransactions.sort((a, b) => a.rowNum - b.rowNum);
@@ -1890,7 +2001,6 @@
       }
     }
 
-    /* FULL MULTI-YEAR ARCHIVE LOADER */
     async function loadFullArchive() {
       if (isLoadingChunk) return;
       isLoadingChunk = true;
@@ -1920,7 +2030,6 @@
       }
     }
 
-    /* BUILD SINGLE NEXT ROTATION OF SCHEDULED EVENTS + MANUAL FUTURE-DATED ENTRIES */
     function getNextRotationEvents() {
       const now = new Date();
       const todayZero = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -1952,7 +2061,6 @@
         }))
       ];
 
-      // Compute projected USAA Debt Loan split for upcoming 1st-of-month projection
       const loanAcct = rawAccounts.find(a => a.name && a.name.toLowerCase() === "usaa debt loan");
       const loanBal = loanAcct ? Math.max(0, parseFloat(loanAcct.balance) || 0) : 31753.57;
       const loanApr = (rawDebtSummary && rawDebtSummary.loanApr) ? rawDebtSummary.loanApr : 0.1793;
@@ -2051,7 +2159,6 @@
         });
       }
 
-      // Merge one-off future-dated entries staged in 'Scheduled Future'
       rawFutureTransactions.forEach(ft => {
         if (!ft.date) return;
         const parts = ft.date.split('-');
@@ -2102,16 +2209,11 @@
       return candidates;
     }
 
-    /* CANCEL / DELETE A STAGED FUTURE TRANSACTION */
     async function deleteFutureTransaction(futureRowNum, payeeName) {
       if (!confirm(`Cancel scheduled future entry "${payeeName}"?`)) return;
       showToast(`Canceling ${payeeName}...`);
       try {
-        await postPayload({
-          action: "deleteFuture",
-          futureRowNum: futureRowNum,
-          payee: payeeName
-        });
+        await postPayload({ action: "deleteFuture", futureRowNum: futureRowNum, payee: payeeName });
         rawFutureTransactions = rawFutureTransactions.filter(f => f.futureRowNum !== futureRowNum);
         saveLocalSnapshot();
         markAllTabsDirty();
@@ -2123,7 +2225,6 @@
       }
     }
 
-    /* TOGGLE PENDING / CLEARED CHECKBOX ON ANY TRANSACTION */
     async function toggleTxPending(rowNum, isNowPending) {
       const tx = rawTransactions.find(t => t.rowNum === rowNum);
       if (!tx) {
@@ -2139,19 +2240,12 @@
       showToast(tx.pending ? `Marked ${tx.payee} Pending` : `✓ Cleared ${tx.payee}`);
 
       try {
-        await postPayload({
-          action: "togglePending",
-          rowNum: tx.rowNum,
-          payee: tx.payee,
-          amount: tx.amount,
-          pending: tx.pending
-        });
+        await postPayload({ action: "togglePending", rowNum: tx.rowNum, payee: tx.payee, amount: tx.amount, pending: tx.pending });
       } catch (err) {
         alert("Error updating pending status: " + err);
       }
     }
 
-    /* COMBINED EDIT TRANSACTION (ENVELOPE + AMOUNT) MODAL HANDLERS */
     function openEditTxModal(rowNum) {
       const tx = rawTransactions.find(t => t.rowNum === rowNum);
       if (!tx) {
@@ -2162,14 +2256,8 @@
       editingTxTarget = tx;
       const amtVal = parseFloat(tx.amount) || 0;
       document.getElementById('edit-modal-details').innerHTML = `
-        <div class="modal-match-row">
-          <span style="color: var(--text-muted);">Payee:</span>
-          <span style="font-weight: 600;">${tx.payee}</span>
-        </div>
-        <div class="modal-match-row">
-          <span style="color: var(--text-muted);">Date / Account:</span>
-          <span>${tx.date} • ${tx.account || 'N/A'}</span>
-        </div>
+        <div class="modal-match-row"><span style="color: var(--text-muted);">Payee:</span><span style="font-weight: 700;">${tx.payee}</span></div>
+        <div class="modal-match-row"><span style="color: var(--text-muted);">Date / Account:</span><span>${tx.date} • ${tx.account || 'N/A'}</span></div>
       `;
 
       const envSelect = document.getElementById('edit-new-envelope');
@@ -2189,8 +2277,7 @@
         envSelect.value = tx.envelope;
       }
 
-      const inputEl = document.getElementById('edit-new-amount');
-      inputEl.value = Math.abs(amtVal).toFixed(2);
+      document.getElementById('edit-new-amount').value = Math.abs(amtVal).toFixed(2);
       document.getElementById('edit-tx-modal').classList.add('open');
     }
 
@@ -2209,8 +2296,7 @@
       }
 
       const oldAmt = parseFloat(editingTxTarget.amount) || 0;
-      const sign = oldAmt >= 0 ? 1 : -1;
-      const newSignedAmt = sign * Math.abs(rawNew);
+      const newSignedAmt = (oldAmt >= 0 ? 1 : -1) * Math.abs(rawNew);
 
       const txCopy = { ...editingTxTarget };
       closeEditTxModal();
@@ -2234,14 +2320,13 @@
         saveLocalSnapshot();
         markAllTabsDirty();
         applyTxFilters();
-        showToast(`✓ Updated ${txCopy.payee} (${newEnvelope} • $${Math.abs(newSignedAmt).toFixed(2)})`);
+        showToast(`✓ Updated ${txCopy.payee}`);
         setTimeout(fetchSheetData, 2800);
       } catch (err) {
         alert("Error updating transaction: " + err);
       }
     }
 
-    /* TRENDS: SERVER-SIDE ON-DEMAND AGGREGATION */
     function initTrendsDates() {
       const today = new Date();
       const start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 180);
@@ -2308,14 +2393,10 @@
       function formatBucketLabel(key) {
         if (!useWeekly) {
           const parts = key.split('-');
-          const yr = parts[0].slice(2);
-          const mo = parseInt(parts[1], 10) - 1;
-          return `${monthShort[mo]} '${yr}`;
+          return `${monthShort[parseInt(parts[1], 10) - 1]} '${parts[0].slice(2)}`;
         }
         const parts = key.split('-');
-        const mo = parseInt(parts[1], 10) - 1;
-        const dd = parseInt(parts[2], 10);
-        return `${monthShort[mo]} ${dd}`;
+        return `${monthShort[parseInt(parts[1], 10) - 1]} ${parseInt(parts[2], 10)}`;
       }
 
       const labels = series.map(s => formatBucketLabel(s.key));
@@ -2330,11 +2411,9 @@
         document.getElementById('trend-kpi-1-label').innerText = 'Total Money Out';
         document.getElementById('trend-kpi-1-val').innerText = `$${totalOut.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
         document.getElementById('trend-kpi-1-val').style.color = 'var(--accent)';
-
         document.getElementById('trend-kpi-2-label').innerText = 'Total Money In';
         document.getElementById('trend-kpi-2-val').innerText = `$${totalIn.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
         document.getElementById('trend-kpi-2-val').style.color = 'var(--positive)';
-
         document.getElementById('trend-kpi-3-label').innerText = 'Leftover Cash';
         document.getElementById('trend-kpi-3-val').innerText = `${net < 0 ? '-' : '+'}$${Math.abs(net).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
         document.getElementById('trend-kpi-3-val').style.color = net >= 0 ? 'var(--positive)' : 'var(--negative)';
@@ -2344,11 +2423,9 @@
         document.getElementById('trend-kpi-1-label').innerText = 'Total Money In';
         document.getElementById('trend-kpi-1-val').innerText = `$${totalIn.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
         document.getElementById('trend-kpi-1-val').style.color = 'var(--positive)';
-
         document.getElementById('trend-kpi-2-label').innerText = useWeekly ? 'Weekly Avg' : 'Monthly Avg';
         document.getElementById('trend-kpi-2-val').innerText = `$${(totalIn / countBuckets).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
         document.getElementById('trend-kpi-2-val').style.color = 'var(--text)';
-
         document.getElementById('trend-kpi-3-label').innerText = 'Peak Period';
         document.getElementById('trend-kpi-3-val').innerText = `$${peakIn.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
         document.getElementById('trend-kpi-3-val').style.color = 'var(--positive)';
@@ -2358,11 +2435,9 @@
         document.getElementById('trend-kpi-1-label').innerText = focus === 'SPEND_ONLY' ? 'Total Money Out' : `${focus} Total`;
         document.getElementById('trend-kpi-1-val').innerText = `$${totalOut.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
         document.getElementById('trend-kpi-1-val').style.color = 'var(--accent)';
-
         document.getElementById('trend-kpi-2-label').innerText = useWeekly ? 'Weekly Avg' : 'Monthly Avg';
         document.getElementById('trend-kpi-2-val').innerText = `$${(totalOut / countBuckets).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
         document.getElementById('trend-kpi-2-val').style.color = 'var(--text)';
-
         document.getElementById('trend-kpi-3-label').innerText = 'Peak Period';
         document.getElementById('trend-kpi-3-val').innerText = `$${peakOut.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
         document.getElementById('trend-kpi-3-val').style.color = 'var(--warning)';
@@ -2373,36 +2448,36 @@
         datasets.push({
           label: 'Money In',
           data: incomeSeries,
-          backgroundColor: 'rgba(16, 185, 129, 0.78)',
-          borderColor: '#10b981',
+          backgroundColor: 'rgba(107, 158, 120, 0.85)',
+          borderColor: '#6b9e78',
           borderWidth: 1,
-          borderRadius: 4
+          borderRadius: 6
         });
         datasets.push({
           label: 'Money Out',
           data: spendSeries,
-          backgroundColor: 'rgba(59, 130, 246, 0.82)',
-          borderColor: '#3b82f6',
+          backgroundColor: 'rgba(91, 130, 168, 0.85)',
+          borderColor: '#5b82a8',
           borderWidth: 1,
-          borderRadius: 4
+          borderRadius: 6
         });
       } else if (focus === 'INCOME_ONLY') {
         datasets.push({
           label: 'Money In',
           data: incomeSeries,
-          backgroundColor: 'rgba(16, 185, 129, 0.8)',
-          borderColor: '#10b981',
+          backgroundColor: 'rgba(107, 158, 120, 0.85)',
+          borderColor: '#6b9e78',
           borderWidth: 1,
-          borderRadius: 4
+          borderRadius: 6
         });
       } else {
         datasets.push({
           label: focus === 'SPEND_ONLY' ? 'Money Out' : focus,
           data: spendSeries,
-          backgroundColor: 'rgba(59, 130, 246, 0.85)',
-          borderColor: '#3b82f6',
+          backgroundColor: 'rgba(91, 130, 168, 0.85)',
+          borderColor: '#5b82a8',
           borderWidth: 1,
-          borderRadius: 4
+          borderRadius: 6
         });
 
         if (focus !== 'SPEND_ONLY' && !useWeekly) {
@@ -2413,7 +2488,7 @@
               type: 'line',
               label: `Monthly Target ($${targetAmt.toFixed(0)})`,
               data: series.map(() => targetAmt),
-              borderColor: '#f59e0b',
+              borderColor: '#c9974c',
               borderWidth: 2,
               borderDash: [5, 5],
               pointRadius: 0,
@@ -2423,9 +2498,7 @@
         }
       }
 
-      if (trendsChartInstance) {
-        trendsChartInstance.destroy();
-      }
+      if (trendsChartInstance) trendsChartInstance.destroy();
 
       trendsChartInstance = new Chart(canvas.getContext('2d'), {
         type: 'bar',
@@ -2435,40 +2508,26 @@
           maintainAspectRatio: false,
           interaction: { mode: 'index', intersect: false },
           plugins: {
-            legend: {
-              labels: { color: '#94a3b8', font: { size: 11 } }
-            },
+            legend: { labels: { color: '#475569', font: { size: 11 } } },
             tooltip: {
-              backgroundColor: '#1d212a',
-              titleColor: '#f1f5f9',
-              bodyColor: '#f1f5f9',
-              borderColor: '#2a2f3d',
-              borderWidth: 1,
+              backgroundColor: '#ffffff',
+              titleColor: '#1e293b',
+              bodyColor: '#334155',
+              borderColor: '#9db9d4',
+              borderWidth: 1.5,
               callbacks: {
                 label: (ctx) => `${ctx.dataset.label}: $${(ctx.parsed.y || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`
               }
             }
           },
           scales: {
-            x: {
-              ticks: { color: '#94a3b8', font: { size: 10 }, maxRotation: 45 },
-              grid: { color: 'rgba(255,255,255,0.04)' }
-            },
-            y: {
-              beginAtZero: true,
-              ticks: {
-                color: '#94a3b8',
-                font: { size: 10 },
-                callback: (val) => '$' + val.toLocaleString()
-              },
-              grid: { color: 'rgba(255,255,255,0.06)' }
-            }
+            x: { ticks: { color: '#64748b', font: { size: 10 }, maxRotation: 45 }, grid: { color: 'rgba(100,116,139,0.08)' } },
+            y: { beginAtZero: true, ticks: { color: '#64748b', font: { size: 10 }, callback: (val) => '$' + val.toLocaleString() }, grid: { color: 'rgba(100,116,139,0.12)' } }
           }
         }
       });
     }
 
-    /* BUILD MERCHANT AUTOCOMPLETE DICTIONARY */
     function buildPayeeDictionary() {
       const map = {};
       rawTransactions.forEach(t => {
@@ -2476,41 +2535,22 @@
         if (!name) return;
         const lower = name.toLowerCase();
         if (lower.startsWith("transfer ") || lower.includes("baseline reconciliation")) return;
-
         const key = lower.replace(/[^a-z0-9]/g, "");
         if (!key) return;
-
-        if (!map[key]) {
-          map[key] = {
-            name: name,
-            count: 0,
-            envCounts: {},
-            acctCounts: {}
-          };
-        }
+        if (!map[key]) map[key] = { name: name, count: 0, envCounts: {}, acctCounts: {} };
         const item = map[key];
         item.count += 1;
         if (item.count === 1) item.name = name;
-
         const env = (t.envelope || "").trim();
-        if (env && env !== "Transfer" && env !== "Income") {
-          item.envCounts[env] = (item.envCounts[env] || 0) + 1;
-        }
+        if (env && env !== "Transfer" && env !== "Income") item.envCounts[env] = (item.envCounts[env] || 0) + 1;
         const acct = (t.account || "").trim();
-        if (acct) {
-          item.acctCounts[acct] = (item.acctCounts[acct] || 0) + 1;
-        }
+        if (acct) item.acctCounts[acct] = (item.acctCounts[acct] || 0) + 1;
       });
 
       payeeDictionary = Object.values(map).map(item => {
         const bestEnv = Object.entries(item.envCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || "";
         const bestAcct = Object.entries(item.acctCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || (bestEnv ? ENVELOPE_ACCOUNT_ROUTING[bestEnv] : "");
-        return {
-          name: item.name,
-          count: item.count,
-          envelope: bestEnv,
-          account: bestAcct
-        };
+        return { name: item.name, count: item.count, envelope: bestEnv, account: bestAcct };
       }).sort((a, b) => b.count - a.count);
     }
 
@@ -2518,72 +2558,44 @@
       autoMatchEnvelope(text);
       const listEl = document.getElementById('payee-autocomplete-list');
       if (!listEl) return;
-
       const query = (text || "").trim().toLowerCase();
       if (!query || payeeDictionary.length === 0) {
         listEl.classList.remove('open');
         listEl.innerHTML = "";
         return;
       }
-
       const prefixMatches = [];
       const containsMatches = [];
-
       payeeDictionary.forEach(item => {
         const nameLower = item.name.toLowerCase();
         if (nameLower === query) return;
-        if (nameLower.startsWith(query)) {
-          prefixMatches.push(item);
-        } else if (nameLower.includes(query)) {
-          containsMatches.push(item);
-        }
+        if (nameLower.startsWith(query)) prefixMatches.push(item);
+        else if (nameLower.includes(query)) containsMatches.push(item);
       });
-
       const results = [...prefixMatches, ...containsMatches].slice(0, 6);
       if (results.length === 0) {
         listEl.classList.remove('open');
         listEl.innerHTML = "";
         return;
       }
-
       listEl.innerHTML = "";
       results.forEach(item => {
         const idx = item.name.toLowerCase().indexOf(query);
         let highlighted = item.name;
-        if (idx !== -1) {
-          const before = item.name.slice(0, idx);
-          const match = item.name.slice(idx, idx + query.length);
-          const after = item.name.slice(idx + query.length);
-          highlighted = `${before}<mark>${match}</mark>${after}`;
-        }
-
+        if (idx !== -1) highlighted = `${item.name.slice(0, idx)}<mark>${item.name.slice(idx, idx + query.length)}</mark>${item.name.slice(idx + query.length)}`;
         const row = document.createElement('div');
         row.className = 'autocomplete-item';
         const metaText = [item.envelope, item.account].filter(Boolean).join(" • ");
-        row.innerHTML = `
-          <span class="ac-name">${highlighted}</span>
-          ${metaText ? `<span class="ac-meta">${metaText}</span>` : ''}
-        `;
-        row.onmousedown = (e) => {
-          e.preventDefault();
-          selectAutocompletePayee(item);
-        };
+        row.innerHTML = `<span class="ac-name">${highlighted}</span>${metaText ? `<span class="ac-meta">${metaText}</span>` : ''}`;
+        row.onmousedown = (e) => { e.preventDefault(); setPayee(item.name, item.envelope, item.account); closePayeeAutocomplete(); };
         listEl.appendChild(row);
       });
-
       listEl.classList.add('open');
-    }
-
-    function selectAutocompletePayee(item) {
-      setPayee(item.name, item.envelope, item.account);
-      closePayeeAutocomplete();
     }
 
     function closePayeeAutocomplete() {
       const listEl = document.getElementById('payee-autocomplete-list');
-      if (listEl) {
-        listEl.classList.remove('open');
-      }
+      if (listEl) listEl.classList.remove('open');
     }
 
     function showConfirmModal({ badge, title, body, match, yesText, isDanger }) {
@@ -2595,28 +2607,14 @@
         badgeEl.className = isDanger ? 'modal-badge danger' : 'modal-badge';
         yesBtn.innerText = yesText;
         yesBtn.className = isDanger ? 'btn-modal-yes danger' : 'btn-modal-yes';
-
         document.getElementById('modal-title').innerText = title;
         document.getElementById('modal-body').innerText = body;
-
         const amtVal = parseFloat(match.amount) || 0;
         document.getElementById('modal-match-details').innerHTML = `
-          <div class="modal-match-row">
-            <span style="color: var(--text-muted);">Payee:</span>
-            <span style="font-weight: 600;">${match.payee}</span>
-          </div>
-          <div class="modal-match-row">
-            <span style="color: var(--text-muted);">Date:</span>
-            <span>${match.date}</span>
-          </div>
-          <div class="modal-match-row">
-            <span style="color: var(--text-muted);">Amount:</span>
-            <span style="font-weight: 600;">${amtVal < 0 ? '-' : '+'}$${Math.abs(amtVal).toFixed(2)}</span>
-          </div>
-          <div class="modal-match-row">
-            <span style="color: var(--text-muted);">Account / Env:</span>
-            <span>${match.account || 'N/A'} • ${match.envelope || 'N/A'}</span>
-          </div>
+          <div class="modal-match-row"><span style="color: var(--text-muted);">Payee:</span><span style="font-weight: 700;">${match.payee}</span></div>
+          <div class="modal-match-row"><span style="color: var(--text-muted);">Date:</span><span>${match.date}</span></div>
+          <div class="modal-match-row"><span style="color: var(--text-muted);">Amount:</span><span style="font-weight: 700;">${amtVal < 0 ? '-' : '+'}$${Math.abs(amtVal).toFixed(2)}</span></div>
+          <div class="modal-match-row"><span style="color: var(--text-muted);">Account / Env:</span><span>${match.account || 'N/A'} • ${match.envelope || 'N/A'}</span></div>
         `;
         document.getElementById('confirm-modal').classList.add('open');
       });
@@ -2638,7 +2636,6 @@
         await fetchSheetData();
         return;
       }
-
       const confirmed = await showConfirmModal({
         badge: "Delete Entry",
         title: "Remove Transaction?",
@@ -2647,19 +2644,10 @@
         yesText: "Yes, Delete Row",
         isDanger: true
       });
-
       if (!confirmed) return;
-
       showToast(`Deleting ${tx.payee}...`);
-
       try {
-        await postPayload({
-          action: "delete",
-          rowNum: tx.rowNum,
-          payee: tx.payee,
-          amount: tx.amount
-        });
-
+        await postPayload({ action: "delete", rowNum: tx.rowNum, payee: tx.payee, amount: tx.amount });
         rawTransactions = rawTransactions.filter(t => t.rowNum !== rowNum);
         saveLocalSnapshot();
         markAllTabsDirty();
@@ -2674,77 +2662,37 @@
     function renderDynamicChips() {
       const container = document.getElementById('dynamic-chips');
       if (!container || !rawTransactions || rawTransactions.length === 0) return;
-
-      const excludedEnvelopes = new Set([
-        "transfer", "income", "interest charge", "rent",
-        "usaa debt loan", "insurance", "phones", "streaming/subscriptions"
-      ]);
-
-      const fixedPayees = new Set([
-        "air force pay", "warrensburg pay", "rent + hoa", "usaa debt loan",
-        "amex payment", "baseline reconciliation", "warrensburg sewer",
-        "storage unit", "orderlymeds", "evergy", "american water"
-      ]);
-      rawBills.forEach(b => {
-        if (b.payee) fixedPayees.add(b.payee.replace(/\([^)]*\)/g, "").trim().toLowerCase());
-      });
+      const excludedEnvelopes = new Set(["transfer", "income", "interest charge", "rent", "usaa debt loan", "insurance", "phones", "streaming/subscriptions"]);
+      const fixedPayees = new Set(["air force pay", "warrensburg pay", "rent + hoa", "usaa debt loan", "amex payment", "baseline reconciliation", "warrensburg sewer", "storage unit", "orderlymeds", "evergy", "american water"]);
+      rawBills.forEach(b => { if (b.payee) fixedPayees.add(b.payee.replace(/\([^)]*\)/g, "").trim().toLowerCase()); });
 
       const stats = {};
-
       rawTransactions.forEach(t => {
-        const amt = parseFloat(t.amount) || 0;
-        if (amt >= 0) return;
-
+        if ((parseFloat(t.amount) || 0) >= 0) return;
         const env = (t.envelope || "").trim();
-        const envLower = env.toLowerCase();
-        if (!env || excludedEnvelopes.has(envLower)) return;
-
+        if (!env || excludedEnvelopes.has(env.toLowerCase())) return;
         const rawName = (t.payee || "").trim();
         if (!rawName) return;
-
         const normKey = rawName.toLowerCase().replace(/[^a-z0-9]/g, "");
-        if (!normKey || fixedPayees.has(rawName.toLowerCase())) return;
-        if (normKey.includes("transfer") || normKey.includes("interest") || normKey.includes("baseline")) return;
-
-        if (!stats[normKey]) {
-          stats[normKey] = {
-            displayName: rawName,
-            count: 0,
-            envCounts: {},
-            acctCounts: {}
-          };
-        }
-
+        if (!normKey || fixedPayees.has(rawName.toLowerCase()) || normKey.includes("transfer") || normKey.includes("interest") || normKey.includes("baseline")) return;
+        if (!stats[normKey]) stats[normKey] = { displayName: rawName, count: 0, envCounts: {}, acctCounts: {} };
         const entry = stats[normKey];
         entry.count += 1;
         if (entry.count === 1) entry.displayName = rawName;
-
         entry.envCounts[env] = (entry.envCounts[env] || 0) + 1;
-        const acct = (t.account || "").trim();
-        if (acct) {
-          entry.acctCounts[acct] = (entry.acctCounts[acct] || 0) + 1;
-        }
+        if (t.account) entry.acctCounts[t.account.trim()] = (entry.acctCounts[t.account.trim()] || 0) + 1;
       });
 
-      const ranked = Object.values(stats)
-        .sort((a, b) => b.count - a.count)
-        .slice(0, 7);
-
+      const ranked = Object.values(stats).sort((a, b) => b.count - a.count).slice(0, 7);
       if (ranked.length === 0) return;
-
       container.innerHTML = "";
       ranked.forEach(item => {
         const bestEnv = Object.entries(item.envCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || "Miscellaneous";
         const bestAcct = Object.entries(item.acctCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || ENVELOPE_ACCOUNT_ROUTING[bestEnv] || "Chase";
-
         const chip = document.createElement('div');
         chip.className = 'chip';
-        chip.title = `${item.displayName} (${item.count} visits • ${bestEnv} • ${bestAcct})`;
         chip.innerText = item.displayName;
-        chip.onclick = () => {
-          setPayee(item.displayName, bestEnv, bestAcct);
-          closePayeeAutocomplete();
-        };
+        chip.onclick = () => { setPayee(item.displayName, bestEnv, bestAcct); closePayeeAutocomplete(); };
         container.appendChild(chip);
       });
     }
@@ -2753,12 +2701,9 @@
       const targetPayee = (payeeStr || "").toLowerCase().trim();
       const targetAmt = Math.round(Math.abs(parseFloat(absAmount) || 0) * 100);
       if (!dateStr || !targetPayee || targetAmt === 0) return null;
-
       return rawTransactions.find(t => {
         if (!t.date || t.date !== dateStr) return false;
-        const existingPayee = (t.payee || "").toLowerCase().trim();
-        const existingAmt = Math.round(Math.abs(parseFloat(t.amount) || 0) * 100);
-        return existingPayee === targetPayee && existingAmt === targetAmt;
+        return (t.payee || "").toLowerCase().trim() === targetPayee && Math.round(Math.abs(parseFloat(t.amount) || 0) * 100) === targetAmt;
       }) || null;
     }
 
@@ -2775,31 +2720,20 @@
 
     function initDate() {
       const todayStr = toIsoDate(new Date());
-
-      const dateInput = document.getElementById('tx-date');
-      if (dateInput && !dateInput.value) dateInput.value = todayStr;
-
-      const incDateInput = document.getElementById('inc-date');
-      if (incDateInput && !incDateInput.value) incDateInput.value = todayStr;
-
-      const trDateInput = document.getElementById('tr-date');
-      if (trDateInput && !trDateInput.value) trDateInput.value = todayStr;
+      ['tx-date', 'inc-date', 'tr-date'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && !el.value) el.value = todayStr;
+      });
     }
 
     function setEntryMode(mode) {
       document.getElementById('expense-mode-section').style.display = mode === 'expense' ? 'block' : 'none';
       document.getElementById('income-mode-section').style.display = mode === 'income' ? 'block' : 'none';
       document.getElementById('transfer-mode-section').style.display = mode === 'transfer' ? 'block' : 'none';
-
       document.getElementById('mode-expense-btn').className = mode === 'expense' ? 'mode-btn active' : 'mode-btn';
       document.getElementById('mode-income-btn').className = mode === 'income' ? 'mode-btn income-active' : 'mode-btn';
       document.getElementById('mode-transfer-btn').className = mode === 'transfer' ? 'mode-btn active' : 'mode-btn';
-
-      const titles = {
-        expense: 'Fast Expense Entry',
-        income: 'Log Money In (Account Deposit)',
-        transfer: 'Account Transfer / Card Payment'
-      };
+      const titles = { expense: 'Fast Expense Entry', income: 'Log Money In (Account Deposit)', transfer: 'Account Transfer / Card Payment' };
       document.getElementById('entry-panel-title').innerText = titles[mode] || 'Fast Expense Entry';
       closePayeeAutocomplete();
     }
@@ -2839,16 +2773,12 @@
         document.getElementById('tx-envelope').value = env;
         onEnvelopeSelected(env);
       }
-      if (acct) {
-        document.getElementById('tx-account').value = acct;
-      }
+      if (acct) document.getElementById('tx-account').value = acct;
     }
 
     function onEnvelopeSelected(envName) {
       const acctDropdown = document.getElementById('tx-account');
-      if (ENVELOPE_ACCOUNT_ROUTING[envName]) {
-        acctDropdown.value = ENVELOPE_ACCOUNT_ROUTING[envName];
-      }
+      if (ENVELOPE_ACCOUNT_ROUTING[envName]) acctDropdown.value = ENVELOPE_ACCOUNT_ROUTING[envName];
     }
 
     function autoMatchEnvelope(text) {
@@ -2859,8 +2789,7 @@
         "commissary": "Groceries", "aldi": "Groceries", "hy-vee": "Groceries",
         "sephora": "Beauty/Clothes", "ulta": "Beauty/Clothes", "torrid": "Beauty/Clothes", "old navy": "Beauty/Clothes",
         "theater": "Entertainment", "amc": "Entertainment", "b&b": "Entertainment",
-        "orderlymeds": "Body/Health",
-        "integrity": "Rent", "evergy": "Utilities", "water": "Utilities"
+        "orderlymeds": "Body/Health", "integrity": "Rent", "evergy": "Utilities", "water": "Utilities"
       };
       for (const [k, v] of Object.entries(map)) {
         if (lower.includes(k)) {
@@ -2937,26 +2866,19 @@
     function renderDashboard() {
       const container = document.getElementById('envelopes-container');
       container.innerHTML = "";
-      
+
       const now = new Date();
-      const currentYear = now.getFullYear();
-      const currentMonth = now.getMonth();
-      const daysInCurrentMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+      const daysInCurrentMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
       const daysLeft = Math.max(1, daysInCurrentMonth - now.getDate());
-      document.getElementById('kpi-days').innerText = `${daysLeft}d left`;
+      document.getElementById('kpi-days').innerText = `${daysLeft} days left`;
 
       let totalVarRemaining = 0;
+      let toneIdx = 0;
 
       rawEnvelopes.forEach(env => {
         if (!env.category) return;
         const catLower = env.category.toLowerCase().trim();
-        if (
-          catLower === 'total' ||
-          catLower === 'internet' ||
-          catLower.includes('monthly budget') ||
-          catLower.includes('spending status') ||
-          catLower === 'category'
-        ) return;
+        if (catLower === 'total' || catLower === 'internet' || catLower.includes('monthly budget') || catLower.includes('spending status') || catLower === 'category') return;
 
         const isLife = LIFESTYLE.includes(env.category);
         const spent = Math.abs(parseFloat(env.spent) || 0);
@@ -2966,40 +2888,41 @@
         const barPct = Math.max(0, Math.min(100, rawPct));
         const dailyBurn = remaining > 0 ? (remaining / daysLeft).toFixed(2) : "0.00";
 
-        if (isLife) {
-          totalVarRemaining += Math.max(0, remaining);
-        }
+        if (isLife) totalVarRemaining += Math.max(0, remaining);
 
         const isOver = remaining < 0;
-        const barColor = isOver ? 'var(--negative)' : (rawPct < 25 ? 'var(--warning)' : 'var(--accent)');
+        const tone = ENVELOPE_TONES[toneIdx % ENVELOPE_TONES.length];
+        toneIdx++;
+
+        const cardCls = isOver ? 'env-tone-rose' : tone.cls;
+        const barColor = isOver ? '#c96f7b' : (rawPct < 20 ? '#c9974c' : tone.bar);
         const pctLabel = isOver ? `${rawPct}%` : `${rawPct}% Left`;
 
         const div = document.createElement('div');
-        div.className = 'envelope-row';
+        div.className = `envelope-row ${cardCls}`;
         div.onclick = () => openEnvelopeDetail(env.category, target, spent, remaining);
         div.innerHTML = `
           <div class="env-meta">
             <span class="env-title">${env.category}</span>
             <span class="env-numbers" style="color: ${isOver ? 'var(--negative)' : 'var(--text-muted)'}">
-              $${spent.toFixed(2)} of $${target.toFixed(2)} (${remaining < 0 ? '-' : ''}$${Math.abs(remaining).toFixed(2)} left)
+              <strong style="color:var(--text);">$${spent.toFixed(2)}</strong> of $${target.toFixed(2)} (${remaining < 0 ? '-' : ''}$${Math.abs(remaining).toFixed(2)} left)
             </span>
           </div>
           <div class="track">
             <div class="fill" style="width: ${barPct}%; background: ${barColor};"></div>
           </div>
           <div class="env-sub-row">
-            <span style="color: ${isOver ? 'var(--negative)' : 'var(--accent)'}; font-weight: 500;">${remaining > 0 ? `$${dailyBurn}/day target` : (isOver ? 'Limit reached' : 'Allocated')}</span>
-            <span style="color: ${isOver ? 'var(--negative)' : 'var(--text-muted)'}; font-weight: ${isOver ? '600' : '400'};">${pctLabel}</span>
+            <span style="color: ${isOver ? 'var(--negative)' : 'var(--text-muted)'}; font-weight: 600;">${pctLabel}</span>
+            <span style="color: ${isOver ? 'var(--negative)' : 'var(--text-muted)'}; font-weight: 500;">${remaining > 0 ? `$${dailyBurn}/day target` : (isOver ? 'Limit reached' : 'Allocated')}</span>
           </div>
         `;
         container.appendChild(div);
       });
 
       document.getElementById('kpi-remaining').innerText = `$${totalVarRemaining.toFixed(2)}`;
-      document.getElementById('kpi-daily').innerHTML = `$${(totalVarRemaining / daysLeft).toFixed(2)}<span style="font-size:0.72rem; font-weight:normal; color:var(--text-muted);">/day</span>`;
+      document.getElementById('kpi-daily').innerHTML = `$${(totalVarRemaining / daysLeft).toFixed(2)}<span style="font-size:0.72rem; font-weight:500; color:var(--text-muted);">/day</span>`;
     }
 
-    /* RENDER ACCOUNTS WITH BOTH BUDGET BALANCE, CLEARED BALANCE & DEBT-FREE TARGET */
     function renderAccounts() {
       const container = document.getElementById('accounts-container');
       const bannerEl = document.getElementById('debt-payoff-banner');
@@ -3010,12 +2933,12 @@
         bannerEl.style.display = "flex";
         bannerEl.innerHTML = `
           <div>
-            <span style="color: var(--text-muted); font-size: 0.7rem; text-transform: uppercase; font-weight: 600; display: block;">Total Debt Balance</span>
-            <strong style="font-size: 0.95rem; color: var(--text);">-$${rawDebtSummary.totalDebt.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong>
+            <span style="color: var(--text-muted); font-size: 0.7rem; text-transform: uppercase; font-weight: 700; display: block;">Total Debt Balance</span>
+            <strong style="font-size: 0.98rem; color: var(--negative);">-$${rawDebtSummary.totalDebt.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong>
           </div>
           <div style="text-align: right;">
-            <span style="color: var(--text-muted); font-size: 0.7rem; text-transform: uppercase; font-weight: 600; display: block;">Projected Payoff</span>
-            <strong style="font-size: 0.9rem; color: var(--accent);">${rawDebtSummary.targetPayoffLabel || 'Nov 2029'}</strong>
+            <span style="color: var(--text-muted); font-size: 0.7rem; text-transform: uppercase; font-weight: 700; display: block;">Projected Payoff</span>
+            <strong style="font-size: 0.92rem; color: var(--accent);">${rawDebtSummary.targetPayoffLabel || 'Nov 2029'}</strong>
           </div>
         `;
       } else if (bannerEl) {
@@ -3045,11 +2968,7 @@
 
         let clearedBal = budgetBal;
         if (hasPending) {
-          if (isCreditOrLoan && budgetBal >= 0) {
-            clearedBal = budgetBal + pendingSigned;
-          } else {
-            clearedBal = budgetBal - pendingSigned;
-          }
+          clearedBal = (isCreditOrLoan && budgetBal >= 0) ? (budgetBal + pendingSigned) : (budgetBal - pendingSigned);
         }
 
         const subLineHtml = hasPending
@@ -3057,7 +2976,7 @@
           : `<span class="acct-cleared-line" style="color: var(--text-dim);">Bank Cleared: matches budget</span>`;
 
         const div = document.createElement('div');
-        div.className = 'acct-card';
+        div.className = `acct-card ${isNeg ? 'liability-card' : 'asset-card'}`;
         div.onclick = () => filterHistoryByAccount(acct.name);
         div.innerHTML = `
           <div class="acct-meta">
@@ -3079,7 +2998,6 @@
       const acctSelect = document.getElementById('filter-account');
       document.getElementById('filter-envelope').value = 'ALL';
       document.getElementById('filter-payee').value = '';
-
       let matched = false;
       for (let i = 0; i < acctSelect.options.length; i++) {
         if (acctSelect.options[i].value.toLowerCase() === accountName.toLowerCase()) {
@@ -3095,7 +3013,6 @@
         acctSelect.add(opt);
         acctSelect.value = accountName;
       }
-
       dirtyTabs.transactions = true;
       switchNav('transactions', document.getElementById('nav-transactions'));
     }
@@ -3116,15 +3033,11 @@
       rawTransactions.forEach(t => {
         if (!t.date) return;
         const parts = t.date.split('-');
-        if (parts.length === 3) {
-          const yr = parseInt(parts[0], 10);
-          const mo = parseInt(parts[1], 10) - 1;
-          if (yr === currentYear && mo === currentMonth) {
-            const pKey = (t.payee || "").toLowerCase().trim();
-            const aKey = (t.account || "").toLowerCase().trim();
-            clearedKeys[pKey + "|" + aKey] = true;
-            clearedKeys[pKey] = true;
-          }
+        if (parts.length === 3 && parseInt(parts[0], 10) === currentYear && (parseInt(parts[1], 10) - 1) === currentMonth) {
+          const pKey = (t.payee || "").toLowerCase().trim();
+          const aKey = (t.account || "").toLowerCase().trim();
+          clearedKeys[pKey + "|" + aKey] = true;
+          clearedKeys[pKey] = true;
         }
       });
 
@@ -3135,9 +3048,7 @@
         { key: "Other Accounts", label: "Other Accounts" }
       ];
 
-      let totalCommitted = 0;
-      let totalCleared = 0;
-      let totalPending = 0;
+      let totalCommitted = 0, totalCleared = 0, totalPending = 0;
 
       sectionOrder.forEach(sec => {
         const items = rawBills.filter(b => b.section === sec.key);
@@ -3145,14 +3056,9 @@
 
         const groupDiv = document.createElement('div');
         groupDiv.className = 'bill-group';
-
         let grpTotal = 0;
         items.forEach(it => grpTotal += parseFloat(it.amount) || 0);
-
-        const headDiv = document.createElement('div');
-        headDiv.className = 'bill-group-header';
-        headDiv.innerHTML = `<span>${sec.label}</span><span>$${grpTotal.toFixed(2)}/mo</span>`;
-        groupDiv.appendChild(headDiv);
+        groupDiv.innerHTML = `<div class="bill-group-header"><span>${sec.label}</span><span>$${grpTotal.toFixed(2)}/mo</span></div>`;
 
         items.forEach(item => {
           const amt = parseFloat(item.amount) || 0;
@@ -3161,52 +3067,30 @@
           const pLower = cleanPayee.toLowerCase();
           const aLower = (item.account || "").toLowerCase().trim();
 
-          const isCleared = item.paid ||
-                            clearedKeys[pLower + "|" + aLower] ||
-                            clearedKeys[pLower] ||
+          const isCleared = item.paid || clearedKeys[pLower + "|" + aLower] || clearedKeys[pLower] ||
                             (pLower.includes("rent") && clearedKeys["integrity rentals"]) ||
                             (pLower.includes("water") && clearedKeys["american water"]);
 
-          if (isCleared) {
-            totalCleared += amt;
-          } else {
-            totalPending += amt;
-          }
+          if (isCleared) totalCleared += amt;
+          else totalPending += amt;
 
           const itemDiv = document.createElement('div');
           itemDiv.className = `bill-item ${isCleared ? 'cleared' : ''}`;
-
-          let statusBadge = "";
-          if (isCleared) {
-            statusBadge = `<span class="tag-status-cleared">✓ Cleared</span>`;
-          } else if (item.day < currentDay) {
-            statusBadge = `<span class="tag-status-pending" style="color:var(--warning);">Due Day ${item.day}</span>`;
-          } else {
-            statusBadge = `<span class="tag-status-pending">Due Day ${item.day}</span>`;
-          }
-
-          let manualAction = "";
-          if (!item.auto && !isCleared) {
-            const safePayee = cleanPayee.replace(/'/g, "\\'");
-            manualAction = `<button class="btn-manual-pay" onclick="payManualBill('${safePayee}', '${item.envelope}', '${item.account}', ${amt})">Post to Sheet</button>`;
-          }
+          let statusBadge = isCleared ? `<span class="tag-status-cleared">✓ Cleared</span>` : `<span class="tag-status-pending">Due Day ${item.day}</span>`;
+          let manualAction = (!item.auto && !isCleared) ? `<button class="btn-manual-pay" onclick="payManualBill('${cleanPayee.replace(/'/g, "\\'")}', '${item.envelope}', '${item.account}', ${amt})">Post to Sheet</button>` : "";
 
           itemDiv.innerHTML = `
             <div>
               <strong>${item.payee}</strong>
-              <div style="font-size:0.7rem;color:var(--text-muted);display:flex;align-items:center;gap:4px;margin-top:2px;">
+              <div style="font-size:0.7rem;color:var(--text-muted);display:flex;align-items:center;gap:4px;margin-top:3px;">
                 ${item.auto ? '<span class="tag-auto">AutoPay</span>' : '<span class="tag-manual">Manual Pay</span>'}
                 ${statusBadge}
               </div>
             </div>
-            <div class="bill-right">
-              ${manualAction}
-              <span style="font-weight:600; font-variant-numeric: tabular-nums;">$${amt.toFixed(2)}</span>
-            </div>
+            <div class="bill-right">${manualAction}<span style="font-weight:700; font-variant-numeric: tabular-nums;">$${amt.toFixed(2)}</span></div>
           `;
           groupDiv.appendChild(itemDiv);
         });
-
         container.appendChild(groupDiv);
       });
 
@@ -3217,11 +3101,8 @@
         const itemDiv = document.createElement('div');
         itemDiv.className = 'bill-item';
         itemDiv.innerHTML = `
-          <div>
-            <strong>${ann.payee}</strong>
-            <div style="font-size:0.7rem;color:var(--text-muted);">${monthNames[ann.month - 1]} ${ann.day}</div>
-          </div>
-          <span style="font-weight:600; font-variant-numeric: tabular-nums;">$${ann.cost.toFixed(2)}</span>
+          <div><strong>${ann.payee}</strong><div style="font-size:0.7rem;color:var(--text-muted);">${monthNames[ann.month - 1]} ${ann.day}</div></div>
+          <span style="font-weight:700; font-variant-numeric: tabular-nums;">$${ann.cost.toFixed(2)}</span>
         `;
         annDiv.appendChild(itemDiv);
       });
@@ -3234,32 +3115,18 @@
 
     async function payManualBill(payee, env, acct, amt) {
       const dateStr = toIsoDate(new Date());
-
       const dup = findDuplicateTransaction(dateStr, payee, amt);
       if (dup) {
         const ok = await confirmDuplicatePopup(dup);
         if (!ok) return;
-      } else if (!confirm(`Post ${payee} ($${amt.toFixed(2)}) to Google Sheet now?`)) {
-        return;
-      }
+      } else if (!confirm(`Post ${payee} ($${amt.toFixed(2)}) to Google Sheet now?`)) return;
 
       showToast(`Posting ${payee}...`);
-
       try {
-        await postPayload({
-          date: dateStr,
-          payee: payee,
-          account: acct,
-          envelope: env,
-          amount: -Math.abs(amt),
-          notes: "Manual Bill Post via Aegis App",
-          pending: true
-        });
-
+        await postPayload({ date: dateStr, payee: payee, account: acct, envelope: env, amount: -Math.abs(amt), notes: "Manual Bill Post via Aegis App", pending: true });
         const targetBill = rawBills.find(b => b.payee.replace(/\([^)]*\)/g, "").trim().toLowerCase() === payee.toLowerCase());
         if (targetBill) targetBill.paid = true;
         renderBillsChecklist();
-
         showToast(`✓ Logged ${payee} ($${amt.toFixed(2)})`);
         setTimeout(fetchSheetData, 2800);
       } catch (err) {
@@ -3267,7 +3134,7 @@
       }
     }
 
-    /* MASTER TRANSACTION HISTORY WITH RUNNING BALANCE, NEXT ROTATION & 3-MONTH LOAD MORE */
+    /* HISTORY: REVERSE-CHRONOLOGICAL SCHEDULED ITEMS DROP DIRECTLY INTO LIVE TRANSACTIONS */
     function applyTxFilters() {
       const container = document.getElementById('master-tx-container');
       const summaryTag = document.getElementById('tx-summary-tag');
@@ -3288,16 +3155,11 @@
         if (acctObj) {
           isCreditOrLoan = isLiabilityAccount(acctObj);
           let cursorBal = parseFloat(acctObj.balance) || 0;
-
           rawTransactions.forEach(t => {
             if (!t.account || t.account.toLowerCase() !== acctFilter.toLowerCase()) return;
             runningBalByRow[t.rowNum] = cursorBal;
             const signedAmt = parseFloat(t.amount) || 0;
-            if (isCreditOrLoan && cursorBal >= 0) {
-              cursorBal = cursorBal + signedAmt;
-            } else {
-              cursorBal = cursorBal - signedAmt;
-            }
+            cursorBal = (isCreditOrLoan && cursorBal >= 0) ? (cursorBal + signedAmt) : (cursorBal - signedAmt);
           });
         }
       }
@@ -3313,20 +3175,18 @@
         let projCursor = parseFloat(acctObj.balance) || 0;
         upcomingEvents.forEach(ev => {
           const signedAmt = parseFloat(ev.amount) || 0;
-          if (isCreditOrLoan && projCursor >= 0) {
-            projCursor = projCursor - signedAmt;
-          } else {
-            projCursor = projCursor + signedAmt;
-          }
+          projCursor = (isCreditOrLoan && projCursor >= 0) ? (projCursor - signedAmt) : (projCursor + signedAmt);
           ev.projectedBalance = projCursor;
         });
-        upcomingEvents = [...upcomingEvents].reverse();
       }
+
+      // Always reverse so furthest date is at top and next due item sits directly above latest live transaction
+      upcomingEvents = [...upcomingEvents].reverse();
 
       if (upcomingEvents.length > 0) {
         const upHeader = document.createElement('div');
         upHeader.className = 'month-header';
-        upHeader.innerHTML = `<span>NEXT SCHEDULED ROTATION (${upcomingEvents.length})</span>`;
+        upHeader.innerHTML = `<span>Next Scheduled Rotation (${upcomingEvents.length})</span>`;
         container.appendChild(upHeader);
 
         upcomingEvents.forEach(ev => {
@@ -3335,13 +3195,10 @@
           const amt = parseFloat(ev.amount) || 0;
           const isNegative = amt < 0;
           const projHtml = (acctFilter !== 'ALL' && typeof ev.projectedBalance === 'number')
-            ? `<span class="tx-running-bal projected">Proj: ${formatSignedCurrency(ev.projectedBalance, isCreditOrLoan)}</span>`
-            : '';
-
+            ? `<span class="tx-running-bal projected">Proj: ${formatSignedCurrency(ev.projectedBalance, isCreditOrLoan)}</span>` : '';
           const stagedBadge = ev.isManualFuture ? `<span class="tag-staged-pill">Staged</span>` : '';
           const cancelBtn = (ev.isManualFuture && ev.futureRowNum)
-            ? `<button type="button" class="btn-tx-action del" title="Cancel Scheduled Entry" onclick="deleteFutureTransaction(${ev.futureRowNum}, '${ev.payee.replace(/'/g, "\\'")}')">✕</button>`
-            : '';
+            ? `<button type="button" class="btn-tx-action del" title="Cancel Scheduled Entry" onclick="deleteFutureTransaction(${ev.futureRowNum}, '${ev.payee.replace(/'/g, "\\'")}')">✕</button>` : '';
 
           div.innerHTML = `
             <div class="tx-left">
@@ -3350,9 +3207,7 @@
             </div>
             <div class="tx-right">
               <div class="tx-amt-stack">
-                <span class="tx-amt" style="color: ${isNegative ? 'var(--text)' : 'var(--positive)'}">
-                  ${isNegative ? '-' : '+'}$${Math.abs(amt).toFixed(2)}
-                </span>
+                <span class="tx-amt" style="color: ${isNegative ? 'var(--text)' : 'var(--positive)'}">${isNegative ? '-' : '+'}$${Math.abs(amt).toFixed(2)}</span>
                 ${projHtml}
               </div>
               ${cancelBtn}
@@ -3362,9 +3217,6 @@
         });
       }
 
-      let matchCount = 0;
-      let matchSum = 0;
-
       const filtered = rawTransactions.filter(t => {
         const matchesEnv = (envFilter === 'ALL') || (t.envelope && t.envelope.toLowerCase() === envFilter.toLowerCase());
         const matchesAcct = (acctFilter === 'ALL') || (t.account && t.account.toLowerCase() === acctFilter.toLowerCase());
@@ -3372,12 +3224,9 @@
         return matchesEnv && matchesAcct && matchesPayee;
       });
 
-      matchCount = filtered.length;
+      let matchSum = 0;
       filtered.forEach(t => { matchSum += parseFloat(t.amount) || 0; });
-
-      if (summaryTag) {
-        summaryTag.innerText = `(${matchCount} items • ${matchSum < 0 ? '-' : ''}$${Math.abs(matchSum).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})})`;
-      }
+      if (summaryTag) summaryTag.innerText = `(${filtered.length} items • ${matchSum < 0 ? '-' : ''}$${Math.abs(matchSum).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})})`;
 
       if (filtered.length === 0 && upcomingEvents.length === 0) {
         container.innerHTML = `<p style="color: var(--text-muted); font-size: 0.85rem; padding: 16px 0;">No matching transactions in loaded months.</p>`;
@@ -3388,10 +3237,7 @@
           if (!groups[ym]) groups[ym] = [];
           groups[ym].push(item);
         });
-
-        const sortedMonths = Object.keys(groups).sort().reverse();
-
-        sortedMonths.forEach(ym => {
+        Object.keys(groups).sort().reverse().forEach(ym => {
           const list = groups[ym];
           const h = document.createElement('div');
           h.className = 'month-header';
@@ -3404,23 +3250,14 @@
             div.className = `tx-item ${isPending ? 'pending-tx' : 'cleared-tx'}`;
             const amt = parseFloat(item.amount);
             const isNegative = amt < 0;
-
             const runBal = runningBalByRow[item.rowNum];
             const runBalHtml = (acctFilter !== 'ALL' && typeof runBal === 'number')
-              ? `<span class="tx-running-bal">Bal: ${formatSignedCurrency(runBal, isCreditOrLoan)}</span>`
-              : '';
-
+              ? `<span class="tx-running-bal">Bal: ${formatSignedCurrency(runBal, isCreditOrLoan)}</span>` : '';
             const pendingBox = item.rowNum
-              ? `<label class="pending-check-wrap" title="${isPending ? 'Pending (uncheck when cleared)' : 'Cleared (check if pending)'}">
-                   <input type="checkbox" class="pending-checkbox" ${isPending ? 'checked' : ''} onchange="toggleTxPending(${item.rowNum}, this.checked)">
-                 </label>`
-              : '';
-            const editBtn = item.rowNum
-              ? `<button type="button" class="btn-tx-action edit" title="Edit Envelope or Amount" onclick="openEditTxModal(${item.rowNum})">✎</button>`
-              : '';
-            const delBtn = item.rowNum
-              ? `<button type="button" class="btn-tx-action del" title="Delete Entry" onclick="requestDeleteTransaction(${item.rowNum})">✕</button>`
-              : '';
+              ? `<label class="pending-check-wrap" title="${isPending ? 'Pending' : 'Cleared'}"><input type="checkbox" class="pending-checkbox" ${isPending ? 'checked' : ''} onchange="toggleTxPending(${item.rowNum}, this.checked)"></label>` : '';
+            const editBtn = item.rowNum ? `<button type="button" class="btn-tx-action edit" title="Edit" onclick="openEditTxModal(${item.rowNum})">✎</button>` : '';
+            const delBtn = item.rowNum ? `<button type="button" class="btn-tx-action del" title="Delete" onclick="requestDeleteTransaction(${item.rowNum})">✕</button>` : '';
+
             div.innerHTML = `
               <div class="tx-left">
                 <span class="tx-payee">${item.payee}</span>
@@ -3428,14 +3265,10 @@
               </div>
               <div class="tx-right">
                 <div class="tx-amt-stack">
-                  <span class="tx-amt" style="color: ${isNegative ? 'var(--text)' : 'var(--positive)'}">
-                    ${isNegative ? '-' : '+'}$${Math.abs(amt).toFixed(2)}
-                  </span>
+                  <span class="tx-amt" style="color: ${isNegative ? 'var(--text)' : 'var(--positive)'}">${isNegative ? '-' : '+'}$${Math.abs(amt).toFixed(2)}</span>
                   ${runBalHtml}
                 </div>
-                ${pendingBox}
-                ${editBtn}
-                ${delBtn}
+                ${pendingBox}${editBtn}${delBtn}
               </div>
             `;
             container.appendChild(div);
@@ -3443,9 +3276,7 @@
         });
       }
 
-      if (footerBox) {
-        footerBox.style.display = hasMoreHistory ? 'flex' : 'none';
-      }
+      if (footerBox) footerBox.style.display = hasMoreHistory ? 'flex' : 'none';
     }
 
     function resetTxFilters() {
@@ -3458,13 +3289,11 @@
     function openEnvelopeDetail(catName, target, spent, remaining) {
       document.querySelectorAll('.view-panel').forEach(v => v.style.display = 'none');
       document.getElementById('view-detail').style.display = 'block';
-
       document.getElementById('detail-env-title').innerText = catName;
       document.getElementById('detail-target').innerText = `$${target.toFixed(2)}`;
       document.getElementById('detail-spent').innerText = `-$${spent.toFixed(2)}`;
       document.getElementById('detail-remaining').innerText = `$${remaining.toFixed(2)}`;
       document.getElementById('detail-remaining').style.color = remaining < 0 ? 'var(--negative)' : 'var(--accent)';
-
       renderEnvelopeTransactions(catName);
     }
 
@@ -3473,33 +3302,54 @@
       document.getElementById('view-dashboard').style.display = 'block';
     }
 
+    /* ENVELOPE DETAIL: INCLUDES REVERSE-CHRONOLOGICAL SCHEDULED ITEMS */
     function renderEnvelopeTransactions(catName) {
       const container = document.getElementById('detail-tx-container');
       container.innerHTML = "";
 
-      const matches = rawTransactions.filter(t => t.envelope.toLowerCase() === catName.toLowerCase());
+      const upcomingMatches = getNextRotationEvents()
+        .filter(ev => ev.envelope && ev.envelope.toLowerCase() === catName.toLowerCase())
+        .reverse();
 
-      if (matches.length === 0) {
+      if (upcomingMatches.length > 0) {
+        const upH = document.createElement('div');
+        upH.className = 'month-header';
+        upH.innerText = `Next Scheduled Rotation (${upcomingMatches.length})`;
+        container.appendChild(upH);
+
+        upcomingMatches.forEach(ev => {
+          const div = document.createElement('div');
+          div.className = 'tx-item scheduled-tx';
+          const amt = parseFloat(ev.amount) || 0;
+          const isNegative = amt < 0;
+          const stagedBadge = ev.isManualFuture ? `<span class="tag-staged-pill">Staged</span>` : '';
+          div.innerHTML = `
+            <div class="tx-left">
+              <span class="tx-payee">${ev.payee} <span class="tag-scheduled-pill">${ev.countdown}</span>${stagedBadge}</span>
+              <span class="tx-sub">${ev.date} • ${ev.account}</span>
+            </div>
+            <span class="tx-amt" style="color: ${isNegative ? 'var(--text)' : 'var(--positive)'}">${isNegative ? '-' : '+'}$${Math.abs(amt).toFixed(2)}</span>
+          `;
+          container.appendChild(div);
+        });
+      }
+
+      const matches = rawTransactions.filter(t => t.envelope.toLowerCase() === catName.toLowerCase());
+      if (matches.length === 0 && upcomingMatches.length === 0) {
         container.innerHTML = `<p style="color: var(--text-muted); font-size: 0.85rem; padding: 12px 0;">No transactions recorded for ${catName} in the last 3 months.</p>`;
         return;
       }
 
-      const thisMonth = [];
-      const lastMonth = [];
-
+      const thisMonth = [], lastMonth = [];
       const now = new Date();
       const currentYearMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-      
       const prevDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
       const prevYearMonth = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, '0')}`;
 
       matches.forEach(t => {
         const ym = t.date.substring(0, 7);
-        if (ym === currentYearMonth) {
-          thisMonth.push(t);
-        } else if (ym === prevYearMonth) {
-          lastMonth.push(t);
-        }
+        if (ym === currentYearMonth) thisMonth.push(t);
+        else if (ym === prevYearMonth) lastMonth.push(t);
       });
 
       function buildList(list, label) {
@@ -3508,7 +3358,6 @@
         h.className = 'month-header';
         h.innerText = label;
         container.appendChild(h);
-
         list.forEach(item => {
           const div = document.createElement('div');
           div.className = `tx-item ${item.pending ? 'pending-tx' : 'cleared-tx'}`;
@@ -3519,9 +3368,7 @@
               <span class="tx-payee">${item.payee}</span>
               <span class="tx-sub">${item.date} • ${item.account}${item.notes ? ' • ' + item.notes : ''}</span>
             </div>
-            <span class="tx-amt" style="color: ${isNegative ? 'var(--text)' : 'var(--positive)'}">
-              ${isNegative ? '-' : '+'}$${Math.abs(amt).toFixed(2)}
-            </span>
+            <span class="tx-amt" style="color: ${isNegative ? 'var(--text)' : 'var(--positive)'}">${isNegative ? '-' : '+'}$${Math.abs(amt).toFixed(2)}</span>
           `;
           container.appendChild(div);
         });
@@ -3542,15 +3389,9 @@
     }
 
     async function postPayload(payload) {
-      if (!navigator.onLine) {
-        enqueueOffline(payload);
-        return;
-      }
+      if (!navigator.onLine) { enqueueOffline(payload); return; }
       try {
-        await fetch(SCRIPT_URL, {
-          method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
+        await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       } catch (err) {
         enqueueOffline(payload);
       }
@@ -3566,15 +3407,11 @@
     async function flushOfflineQueue() {
       const q = JSON.parse(localStorage.getItem('aegis_offline_queue') || '[]');
       if (q.length === 0 || !navigator.onLine) return;
-      
       showToast(`Syncing ${q.length} offline entries...`);
       while (q.length > 0) {
         const item = q.shift();
         try {
-          await fetch(SCRIPT_URL, {
-            method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(item)
-          });
+          await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(item) });
         } catch (e) {
           q.unshift(item);
           break;
@@ -3583,7 +3420,6 @@
       localStorage.setItem('aegis_offline_queue', JSON.stringify(q));
     }
 
-    /* SUBMIT EXPENSE (Future dates stage in Scheduled Future; today/past post to Expenses & Incomes) */
     async function submitTransaction(e) {
       e.preventDefault();
       closePayeeAutocomplete();
@@ -3596,20 +3432,11 @@
       const isPending = document.getElementById('tx-pending').checked;
 
       if (isSplitMode) {
-        const amt1 = parseFloat(document.getElementById('split-amt-1').value) || 0;
-        const amt2 = parseFloat(document.getElementById('split-amt-2').value) || 0;
-        const dup = findDuplicateTransaction(dateVal, payee, amt1) || findDuplicateTransaction(dateVal, payee, amt2);
-        if (dup) {
-          const proceed = await confirmDuplicatePopup(dup);
-          if (!proceed) return;
-        }
+        const dup = findDuplicateTransaction(dateVal, payee, document.getElementById('split-amt-1').value) || findDuplicateTransaction(dateVal, payee, document.getElementById('split-amt-2').value);
+        if (dup && !(await confirmDuplicatePopup(dup))) return;
       } else {
-        const rawAmt = Math.abs(parseFloat(document.getElementById('tx-amount').value) || 0);
-        const dup = findDuplicateTransaction(dateVal, payee, rawAmt);
-        if (dup) {
-          const proceed = await confirmDuplicatePopup(dup);
-          if (!proceed) return;
-        }
+        const dup = findDuplicateTransaction(dateVal, payee, document.getElementById('tx-amount').value);
+        if (dup && !(await confirmDuplicatePopup(dup))) return;
       }
 
       const btn = document.getElementById('btn-save');
@@ -3625,17 +3452,8 @@
           const totalAmt = (amt1 + amt2).toFixed(2);
           const note1 = `Split payment (1 of 2) from $${totalAmt} at ${payee}${baseNote ? ' - ' + baseNote : ''}`;
           const note2 = `Split payment (2 of 2) from $${totalAmt} at ${payee}${baseNote ? ' - ' + baseNote : ''}`;
-
-          await postPayload({
-            date: dateVal, payee: payee, account: account, envelope: env1, amount: -Math.abs(amt1),
-            notes: note1, pending: isPending
-          });
-
-          await postPayload({
-            date: dateVal, payee: payee, account: account, envelope: env2, amount: -Math.abs(amt2),
-            notes: note2, pending: isPending
-          });
-
+          await postPayload({ date: dateVal, payee: payee, account: account, envelope: env1, amount: -Math.abs(amt1), notes: note1, pending: isPending });
+          await postPayload({ date: dateVal, payee: payee, account: account, envelope: env2, amount: -Math.abs(amt2), notes: note2, pending: isPending });
           if (isFuture) {
             rawFutureTransactions.push(
               { futureRowNum: null, date: dateVal, envelope: env1, account: account, payee: payee, notes: note1, amount: -Math.abs(amt1), pending: isPending, transferTo: "" },
@@ -3644,27 +3462,17 @@
             saveLocalSnapshot();
             markAllTabsDirty();
           }
-
-          showToast(isFuture ? `✓ Staged 2 split rows for ${dateVal}` : "✓ Logged 2 Split Rows to Google Sheet");
+          showToast(isFuture ? `✓ Staged 2 split rows for ${dateVal}` : "✓ Logged 2 Split Rows");
         } else {
           const envelope = document.getElementById('tx-envelope').value;
           const amount = -Math.abs(parseFloat(document.getElementById('tx-amount').value));
           const finalNote = baseNote || "Via Aegis App";
-
-          await postPayload({
-            date: dateVal, payee: payee, account: account, envelope: envelope, amount: amount,
-            notes: finalNote, pending: isPending
-          });
-
+          await postPayload({ date: dateVal, payee: payee, account: account, envelope: envelope, amount: amount, notes: finalNote, pending: isPending });
           if (isFuture) {
-            rawFutureTransactions.push({
-              futureRowNum: null, date: dateVal, envelope: envelope, account: account, payee: payee,
-              notes: finalNote, amount: amount, pending: isPending, transferTo: ""
-            });
+            rawFutureTransactions.push({ futureRowNum: null, date: dateVal, envelope: envelope, account: account, payee: payee, notes: finalNote, amount: amount, pending: isPending, transferTo: "" });
             saveLocalSnapshot();
             markAllTabsDirty();
           }
-
           showToast(isFuture ? `✓ Staged ${payee} for ${dateVal}` : "✓ Saved to Google Sheet");
         }
 
@@ -3683,7 +3491,6 @@
       }
     }
 
-    /* SUBMIT INCOME */
     async function submitIncome(e) {
       e.preventDefault();
       const todayStr = toIsoDate(new Date());
@@ -3696,10 +3503,7 @@
       const isPending = document.getElementById('inc-pending').checked;
 
       const dup = findDuplicateTransaction(dateVal, payee, amount);
-      if (dup) {
-        const proceed = await confirmDuplicatePopup(dup);
-        if (!proceed) return;
-      }
+      if (dup && !(await confirmDuplicatePopup(dup))) return;
 
       const btn = document.getElementById('btn-income-save');
       btn.innerText = isFuture ? "Staging..." : "Posting...";
@@ -3707,25 +3511,12 @@
 
       try {
         const finalNote = baseNote || "External Money In via Aegis App";
-        await postPayload({
-          date: dateVal,
-          payee: payee,
-          account: account,
-          envelope: "Income",
-          amount: amount,
-          notes: finalNote,
-          pending: isPending
-        });
-
+        await postPayload({ date: dateVal, payee: payee, account: account, envelope: "Income", amount: amount, notes: finalNote, pending: isPending });
         if (isFuture) {
-          rawFutureTransactions.push({
-            futureRowNum: null, date: dateVal, envelope: "Income", account: account, payee: payee,
-            notes: finalNote, amount: amount, pending: isPending, transferTo: ""
-          });
+          rawFutureTransactions.push({ futureRowNum: null, date: dateVal, envelope: "Income", account: account, payee: payee, notes: finalNote, amount: amount, pending: isPending, transferTo: "" });
           saveLocalSnapshot();
           markAllTabsDirty();
         }
-
         showToast(isFuture ? `✓ Staged +$${amount.toFixed(2)} for ${dateVal}` : `✓ Logged +$${amount.toFixed(2)} to ${account}`);
         document.getElementById('income-form').reset();
         document.getElementById('inc-pending').checked = true;
@@ -3741,15 +3532,11 @@
       }
     }
 
-    /* SUBMIT 2-SIDED TRANSFER (Supports future-dated staging via transferTo) */
     async function submitTransfer(e) {
       e.preventDefault();
       const fromAcct = document.getElementById('tr-from').value;
       const toAcct = document.getElementById('tr-to').value;
-      if (fromAcct === toAcct) {
-        alert("Source and destination accounts must be different.");
-        return;
-      }
+      if (fromAcct === toAcct) { alert("Source and destination accounts must be different."); return; }
 
       const todayStr = toIsoDate(new Date());
       const dateVal = document.getElementById('tr-date').value;
@@ -3759,10 +3546,7 @@
       const isPending = document.getElementById('tr-pending').checked;
 
       const dup = findDuplicateTransaction(dateVal, outPayee, amount);
-      if (dup) {
-        const proceed = await confirmDuplicatePopup(dup);
-        if (!proceed) return;
-      }
+      if (dup && !(await confirmDuplicatePopup(dup))) return;
 
       const btn = document.getElementById('btn-transfer-save');
       btn.innerText = isFuture ? "Staging Transfer..." : "Executing Transfer...";
@@ -3774,54 +3558,16 @@
       try {
         if (isFuture) {
           const stagedNote = `Account transfer (${fromAcct} -> ${toAcct})${noteSuffix}`;
-          await postPayload({
-            date: dateVal,
-            payee: outPayee,
-            account: fromAcct,
-            envelope: "Transfer",
-            amount: -amount,
-            notes: stagedNote,
-            pending: isPending,
-            transferTo: toAcct
-          });
-
-          rawFutureTransactions.push({
-            futureRowNum: null,
-            date: dateVal,
-            envelope: "Transfer",
-            account: fromAcct,
-            payee: outPayee,
-            notes: stagedNote,
-            amount: -amount,
-            pending: isPending,
-            transferTo: toAcct
-          });
+          await postPayload({ date: dateVal, payee: outPayee, account: fromAcct, envelope: "Transfer", amount: -amount, notes: stagedNote, pending: isPending, transferTo: toAcct });
+          rawFutureTransactions.push({ futureRowNum: null, date: dateVal, envelope: "Transfer", account: fromAcct, payee: outPayee, notes: stagedNote, amount: -amount, pending: isPending, transferTo: toAcct });
           saveLocalSnapshot();
           markAllTabsDirty();
           showToast(`✓ Staged transfer for ${dateVal}`);
         } else {
-          await postPayload({
-            date: dateVal,
-            payee: outPayee,
-            account: fromAcct,
-            envelope: "Transfer",
-            amount: -amount,
-            notes: `Account transfer outflow (${fromAcct} -> ${toAcct})${noteSuffix}`,
-            pending: isPending
-          });
-
-          await postPayload({
-            date: dateVal,
-            payee: `Transfer from ${fromAcct}`,
-            account: toAcct,
-            envelope: "Transfer",
-            amount: amount,
-            notes: `Account transfer inflow (${fromAcct} -> ${toAcct})${noteSuffix}`,
-            pending: isPending
-          });
+          await postPayload({ date: dateVal, payee: outPayee, account: fromAcct, envelope: "Transfer", amount: -amount, notes: `Account transfer outflow (${fromAcct} -> ${toAcct})${noteSuffix}`, pending: isPending });
+          await postPayload({ date: dateVal, payee: `Transfer from ${fromAcct}`, account: toAcct, envelope: "Transfer", amount: amount, notes: `Account transfer inflow (${fromAcct} -> ${toAcct})${noteSuffix}`, pending: isPending });
           showToast(`✓ Transferred $${amount.toFixed(2)} (${fromAcct} → ${toAcct})`);
         }
-
         document.getElementById('transfer-form').reset();
         document.getElementById('tr-pending').checked = true;
         initDate();
@@ -3843,7 +3589,6 @@
       setTimeout(() => { t.style.display = 'none'; }, 2400);
     }
 
-    /* HANDLE ANDROID SHARE SHEET & HOME SCREEN SHORTCUTS */
     function handleIncomingUrlParams() {
       const params = new URLSearchParams(window.location.search);
       const tab = params.get("tab");
@@ -3854,52 +3599,36 @@
 
       if (tab === "log" || combinedShare) {
         switchNav("log", document.getElementById("nav-log"));
-        if (mode === "income" || mode === "transfer" || mode === "expense") {
-          setEntryMode(mode);
-        }
+        if (mode === "income" || mode === "transfer" || mode === "expense") setEntryMode(mode);
       }
 
       if (combinedShare) {
         setEntryMode("expense");
         const amtMatch = combinedShare.match(/\$\s*([0-9,]+\.\d{2})/) || combinedShare.match(/\b([0-9]+\.\d{2})\b/);
-        if (amtMatch) {
-          document.getElementById("tx-amount").value = parseFloat(amtMatch[1].replace(/,/g, "")).toFixed(2);
-        }
-
+        if (amtMatch) document.getElementById("tx-amount").value = parseFloat(amtMatch[1].replace(/,/g, "")).toFixed(2);
         const lowerShare = combinedShare.toLowerCase();
         if (lowerShare.includes("usaa")) document.getElementById("tx-account").value = "USAA Credit Card";
         else if (lowerShare.includes("chase")) document.getElementById("tx-account").value = "Chase";
         else if (lowerShare.includes("amex") || lowerShare.includes("american express")) document.getElementById("tx-account").value = "American Express";
         else if (lowerShare.includes("discover")) document.getElementById("tx-account").value = "Discover";
-
         const merchantMatch = combinedShare.match(/\b(?:at|to)\s+([A-Za-z0-9&'\- ]{2,30})/i);
         const cleanMerchant = merchantMatch ? merchantMatch[1].trim() : combinedShare.slice(0, 40).trim();
-        if (cleanMerchant) {
-          document.getElementById("tx-payee").value = cleanMerchant;
-          autoMatchEnvelope(cleanMerchant);
-        }
-
+        if (cleanMerchant) { document.getElementById("tx-payee").value = cleanMerchant; autoMatchEnvelope(cleanMerchant); }
         document.getElementById("tx-notes").value = combinedShare.slice(0, 80);
         showToast("✓ Pre-filled from Android Share");
       }
 
-      if (window.location.search) {
-        window.history.replaceState({}, document.title, window.location.pathname);
-      }
+      if (window.location.search) window.history.replaceState({}, document.title, window.location.pathname);
     }
 
     document.addEventListener('click', (e) => {
       const group = document.getElementById('payee-field-group');
-      if (group && !group.contains(e.target)) {
-        closePayeeAutocomplete();
-      }
+      if (group && !group.contains(e.target)) closePayeeAutocomplete();
     });
 
     window.addEventListener('online', flushOfflineQueue);
     window.addEventListener('DOMContentLoaded', async () => {
-      if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      }
+      if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
       initDate();
       initTrendsDates();
       onEnvelopeSelected(document.getElementById('tx-envelope').value);
