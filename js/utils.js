@@ -63,16 +63,35 @@ export function formatPayoffLabel(raw) {
 }
 
 let toastTimer = null;
-export function showToast(msg, isError = false) {
+export function showToast(msg, isError = false, options = {}) {
   const t = document.getElementById("toast");
   if (!t) return;
-  t.innerText = msg;
+  t.innerHTML = "";
   t.className = isError ? "error" : "";
-  t.style.display = "block";
+
+  const textSpan = document.createElement("span");
+  textSpan.innerText = msg;
+  t.appendChild(textSpan);
+
+  const hasUndo = typeof options.onUndo === "function";
+  if (hasUndo) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "toast-undo-btn";
+    btn.innerText = options.undoLabel || "Undo";
+    btn.onclick = () => {
+      if (toastTimer) clearTimeout(toastTimer);
+      t.style.display = "none";
+      options.onUndo();
+    };
+    t.appendChild(btn);
+  }
+
+  t.style.display = "inline-flex";
   if (toastTimer) clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
     t.style.display = "none";
-  }, isError ? 3600 : 2400);
+  }, hasUndo ? 5500 : (isError ? 3600 : 2400));
 }
 
 export function exportTransactionsCsv(rows, filename = "aegis-transactions.csv") {

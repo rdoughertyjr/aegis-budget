@@ -295,6 +295,14 @@ function postScheduledTransactions() {
     var curYear = now.getFullYear();
     var curMonth = now.getMonth();
     var dateStr = fastFormatYMD(now);
+    var curYm = dateStr.slice(0, 7);
+
+    // Safety net: guarantee bill checkboxes reset once at the start of each month
+    // BEFORE 1st-of-month bills post and mark themselves paid.
+    var props = PropertiesService.getScriptProperties();
+    if (props.getProperty("AEGIS_LAST_BILL_RESET_YM") !== curYm) {
+      resetMonthlyBillCheckboxes();
+    }
 
     // STEP A: Promote due rows from 'Scheduled Future'
     var futSheet = ss.getSheetByName("Scheduled Future");
@@ -675,8 +683,23 @@ function resetMonthlyBillCheckboxes() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var billsSheet = ss.getSheetByName("Monthly Bills by Account");
   if (!billsSheet) return;
-  var checkboxRows = [11,12,13,14,15,16,17,18,19,20,21,23,24,25,26,27,28,29,30,32,33,34,35,37,38,39];
-  for (var i = 0; i < checkboxRows.length; i++) billsSheet.getRange("F" + checkboxRows[i]).setValue(false);
+
+  var rows = billsSheet.getRange("A10:F45").getValues();
+  var resetCount = 0;
+  for (var i = 0; i < rows.length; i++) {
+    var colA = String(rows[i][0] || "").trim().toLowerCase();
+    var colB = String(rows[i][1] || "").trim();
+    if (colA.indexOf("total fixed") === 0) break;
+    if (!colB) continue; // skip section header rows
+    var cell = billsSheet.getRange("F" + (10 + i));
+    cell.insertCheckboxes();
+    cell.setValue(false);
+    resetCount++;
+  }
+
+  var ym = Utilities.formatDate(new Date(), ss.getSpreadsheetTimeZone() || "America/Chicago", "yyyy-MM");
+  PropertiesService.getScriptProperties().setProperty("AEGIS_LAST_BILL_RESET_YM", ym);
+  writeAuditLog_(ss, "Scheduler", "resetBillCheckboxes", "Unchecked " + resetCount + " bill checkboxes for " + ym);
 }
 
 function sendEndOfMonthSummaryEmail() {

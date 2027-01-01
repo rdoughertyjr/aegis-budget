@@ -1405,3 +1405,139 @@ input:focus, select:focus { border-color: var(--accent); background: var(--surfa
   cursor: pointer;
 }
 .amt-chip:hover { background: var(--accent-soft); }
+
+/* ============================== v5 CALM & PLAIN-ENGLISH POLISH ============================== */
+
+#toast {
+  align-items: center;
+  gap: 10px;
+}
+.toast-undo-btn {
+  background: var(--surface);
+  color: var(--accent);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-pill);
+  padding: 2px 10px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.calm-status-line {
+  background: var(--sage-soft);
+  border: 1.5px solid var(--sage-border);
+  color: var(--text);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.38;
+}
+.calm-status-line.caution {
+  background: var(--amber-soft);
+  border-color: var(--amber-border);
+}
+.calm-status-line.alert {
+  background: var(--rose-soft);
+  border-color: var(--rose-border);
+}
+
+/* Collapsible sections (Fixed Bills, 30-Day Forecast, Debt What-If) */
+details.collapsible-section {
+  margin-top: 12px;
+  border: 1.5px solid var(--divider);
+  border-radius: var(--radius-lg);
+  background: var(--surface-elevated);
+  overflow: hidden;
+}
+details.collapsible-section.panel-collapsible {
+  margin-top: 0;
+  margin-bottom: 16px;
+  background: var(--card-bg);
+  border-color: var(--accent-border);
+  box-shadow: var(--shadow-card);
+}
+details.collapsible-section > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 12px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text);
+  user-select: none;
+}
+details.collapsible-section > summary::-webkit-details-marker { display: none; }
+details.collapsible-section > summary .summary-sub {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+details.collapsible-section > summary::after {
+  content: "▾";
+  color: var(--text-dim);
+  font-size: 0.9rem;
+  margin-left: 6px;
+  transition: transform 0.16s ease;
+}
+details.collapsible-section[open] > summary::after {
+  transform: rotate(180deg);
+}
+.collapsible-body {
+  padding: 4px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Quick Filter Pills in History */
+.quick-filter-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.quick-pill {
+  background: var(--surface-elevated);
+  border: 1px solid var(--accent-border);
+  color: var(--text-muted);
+  border-radius: var(--radius-pill);
+  padding: 5px 11px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.quick-pill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+/* Savings Goal Mini-Bar */
+.goal-card {
+  margin-top: 12px;
+  background: var(--sage-soft);
+  border: 1.5px solid var(--sage-border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  cursor: pointer;
+}
+.goal-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  margin-bottom: 6px;
+}
+.goal-sub {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
