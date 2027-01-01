@@ -1,22 +1,22 @@
 {
   "name": "Aegis Budget — Household Money Tracker",
   "short_name": "Aegis",
-  "description": "Personal envelope budget, two-balance account tracker, and fast offline expense logger.",
+  "description": "Personal envelope budget, two-balance account tracker, debt payoff forecast, and offline expense logger.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0f1115",
-  "theme_color": "#0f1115",
+  "background_color": "#f4f6f9",
+  "theme_color": "#f4f6f9",
   "orientation": "portrait",
   "icons": [
     {
-      "src": "https://em-content.zobj.net/source/google/387/shield_1f6e1-fe0f.png",
+      "src": "./icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "https://em-content.zobj.net/source/google/387/shield_1f6e1-fe0f.png",
+      "src": "./icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

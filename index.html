@@ -8,1693 +8,414 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Aegis" />
   <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
   <title>Aegis Budget — Household Money Tracker</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <style>
-    :root {
-      --bg: #f4f6f9;
-      --surface: #ffffff;
-      --surface-elevated: #f8fafc;
-      --surface-border: #cbd5e1;
-      --card-bg: #ffffff;
-      --text: #1e293b;
-      --text-muted: #64748b;
-      --text-dim: #94a3b8;
-
-      /* Subdued Palette */
-      --accent: #5b82a8;          /* Soft Slate Blue */
-      --accent-hover: #486b8e;
-      --accent-soft: #eef4fa;
-      --accent-border: #9db9d4;
-
-      --sage: #6b9e78;            /* Sage Green */
-      --sage-soft: #eff6f1;
-      --sage-border: #9dc2a6;
-
-      --coral: #d99172;           /* Warm Coral / Terracotta */
-      --coral-soft: #fcf3ef;
-      --coral-border: #e5b29b;
-
-      --rose: #c96f7b;            /* Muted Rose */
-      --rose-soft: #fbf0f2;
-      --rose-border: #dda0a8;
-
-      --amber: #c9974c;           /* Soft Amber */
-      --amber-soft: #fdf7ec;
-      --amber-border: #e2be84;
-
-      --teal: #579692;            /* Muted Teal */
-      --teal-soft: #eef6f5;
-      --teal-border: #94c0bd;
-
-      --positive: #528c64;
-      --warning: #c98a32;
-      --negative: #c45c68;
-
-      --shadow-card: 0 3px 10px rgba(30, 41, 59, 0.05);
-      --shadow-float: 0 10px 28px rgba(30, 41, 59, 0.12);
-      --radius-lg: 18px;
-      --radius-md: 12px;
-      --radius-pill: 999px;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      background-color: var(--bg);
-      color: var(--text);
-      padding-bottom: 100px;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 14px 20px;
-      border-bottom: 1.5px solid var(--accent-border);
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(12px);
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      box-shadow: 0 2px 12px rgba(30, 41, 59, 0.04);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 1.08rem;
-      letter-spacing: -0.02em;
-      color: var(--text);
-    }
-
-    .brand-logo {
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
-      background: var(--accent-soft);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.95rem;
-      border: 1.5px solid var(--accent-border);
-    }
-
-    .live-sync {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 0.74rem;
-      font-weight: 600;
-      color: var(--positive);
-      background: var(--sage-soft);
-      padding: 6px 13px;
-      border-radius: var(--radius-pill);
-      cursor: pointer;
-      border: 1.5px solid var(--sage-border);
-      box-shadow: var(--shadow-card);
-    }
-
-    .live-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--sage);
-    }
-
-    .live-dot.syncing {
-      background: var(--amber);
-    }
-
-    .container {
-      max-width: 900px;
-      margin: 0 auto;
-      padding: 16px;
-    }
-
-    /* Next 4 Scheduled Transactions Strip */
-    .upcoming-strip-label {
-      font-size: 0.69rem;
-      text-transform: uppercase;
-      letter-spacing: 0.07em;
-      color: var(--text-muted);
-      font-weight: 700;
-      margin-bottom: 8px;
-      padding: 0 2px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .upcoming-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    @media (max-width: 640px) {
-      .upcoming-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    .upcoming-tile {
-      background: var(--surface);
-      border: 1.5px solid var(--accent-border);
-      border-radius: var(--radius-lg);
-      padding: 12px 13px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 6px;
-      box-shadow: var(--shadow-card);
-    }
-
-    .upcoming-tile.income-tile {
-      border-color: var(--sage-border);
-      background: var(--sage-soft);
-    }
-
-    .upcoming-date {
-      font-size: 0.68rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .upcoming-payee {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .upcoming-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 2px;
-      gap: 4px;
-    }
-
-    .upcoming-acct {
-      font-size: 0.64rem;
-      font-weight: 600;
-      color: var(--accent);
-      background: var(--accent-soft);
-      border: 1px solid var(--accent-border);
-      padding: 2px 7px;
-      border-radius: var(--radius-pill);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 56%;
-    }
-
-    .upcoming-tile.income-tile .upcoming-acct {
-      color: var(--positive);
-      background: #ffffff;
-      border-color: var(--sage-border);
-    }
-
-    .upcoming-amt {
-      font-size: 0.84rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Top KPI Cards */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .kpi-card {
-      background: var(--card-bg);
-      border: 1.5px solid var(--teal-border);
-      border-radius: var(--radius-lg);
-      padding: 14px 16px;
-      box-shadow: var(--shadow-card);
-    }
-
-    .kpi-card.featured {
-      border-color: var(--accent-border);
-      background: var(--accent-soft);
-    }
-
-    .kpi-card:nth-child(3) {
-      border-color: var(--amber-border);
-      background: var(--amber-soft);
-    }
-
-    .kpi-label {
-      font-size: 0.68rem;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      letter-spacing: 0.06em;
-      margin-bottom: 6px;
-      font-weight: 700;
-    }
-
-    .kpi-val {
-      font-size: 1.38rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      font-variant-numeric: tabular-nums;
-      color: var(--text);
-    }
-
-    /* 3-Way Mode Switcher */
-    .mode-switcher {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1.2fr;
-      gap: 6px;
-      background: var(--surface-elevated);
-      padding: 5px;
-      border-radius: var(--radius-pill);
-      border: 1.5px solid var(--accent-border);
-      margin-bottom: 16px;
-    }
-
-    .mode-btn {
-      padding: 9px 8px;
-      border: 1.5px solid transparent;
-      border-radius: var(--radius-pill);
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 0.75rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .mode-btn.active {
-      background: var(--surface);
-      color: var(--accent);
-      border-color: var(--accent-border);
-      box-shadow: var(--shadow-card);
-    }
-
-    .mode-btn.income-active {
-      background: var(--sage-soft);
-      color: var(--positive);
-      border-color: var(--sage-border);
-      box-shadow: var(--shadow-card);
-    }
-
-    /* Panels */
-    .panel {
-      background: var(--card-bg);
-      border: 1.5px solid var(--accent-border);
-      border-radius: var(--radius-lg);
-      padding: 18px;
-      margin-bottom: 16px;
-      box-shadow: var(--shadow-card);
-    }
-
-    .panel-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid #e2e8f0;
-    }
-
-    .panel-title {
-      font-size: 0.94rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      color: var(--text);
-    }
-
-    /* Envelope Cards (Bubble Style with Colored Outlines) */
-    #envelopes-container {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .envelope-row {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      padding: 13px 15px;
-      background: var(--surface);
-      border: 1.5px solid var(--sage-border);
-      border-radius: var(--radius-lg);
-      cursor: pointer;
-      box-shadow: var(--shadow-card);
-      transition: transform 0.12s ease, box-shadow 0.15s ease;
-    }
-
-    .envelope-row:hover, .envelope-row:active {
-      transform: translateY(-1px);
-      box-shadow: 0 6px 16px rgba(30, 41, 59, 0.08);
-    }
-
-    .env-tone-sage { border-color: var(--sage-border); }
-    .env-tone-coral { border-color: var(--coral-border); }
-    .env-tone-slate { border-color: var(--accent-border); }
-    .env-tone-rose { border-color: var(--rose-border); }
-    .env-tone-amber { border-color: var(--amber-border); }
-    .env-tone-teal { border-color: var(--teal-border); }
-
-    .env-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .env-title {
-      font-weight: 700;
-      font-size: 0.92rem;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      color: var(--text);
-    }
-
-    .env-title::after {
-      content: "›";
-      color: var(--text-dim);
-      font-size: 1.05rem;
-    }
-
-    .env-numbers {
-      font-size: 0.8rem;
-      font-variant-numeric: tabular-nums;
-      font-weight: 500;
-    }
-
-    .env-sub-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.72rem;
-    }
-
-    .track {
-      width: 100%;
-      height: 8px;
-      background: #e9eef4;
-      border-radius: var(--radius-pill);
-      overflow: hidden;
-    }
-
-    .fill {
-      height: 100%;
-      border-radius: var(--radius-pill);
-      transition: width 0.3s ease;
-    }
-
-    /* Accounts View */
-    .debt-banner {
-      background: var(--coral-soft);
-      border: 1.5px solid var(--coral-border);
-      border-radius: var(--radius-md);
-      padding: 12px 15px;
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.8rem;
-    }
-
-    .acct-card {
-      background: var(--surface);
-      border: 1.5px solid var(--accent-border);
-      border-radius: var(--radius-lg);
-      padding: 14px 16px;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-      box-shadow: var(--shadow-card);
-      transition: transform 0.12s ease, box-shadow 0.15s ease;
-      gap: 10px;
-    }
-
-    .acct-card.asset-card {
-      border-color: var(--sage-border);
-      background: var(--sage-soft);
-    }
-
-    .acct-card.liability-card {
-      border-color: var(--coral-border);
-    }
-
-    .acct-card:hover, .acct-card:active {
-      transform: translateY(-1px);
-      box-shadow: 0 6px 16px rgba(30, 41, 59, 0.08);
-    }
-
-    .acct-meta { display: flex; flex-direction: column; gap: 3px; }
-    .acct-title { font-size: 0.92rem; font-weight: 700; display: flex; align-items: center; gap: 6px; }
-    .acct-title::after { content: "›"; color: var(--text-dim); font-size: 1rem; }
-    .acct-type { font-size: 0.72rem; color: var(--text-muted); font-weight: 500; }
-    .acct-balances { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
-    .acct-amt { font-size: 1.02rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .acct-cleared-line {
-      font-size: 0.71rem;
-      color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
-    }
-    .acct-pending-pill {
-      color: var(--warning);
-      font-weight: 700;
-    }
-
-    /* Filter Controls */
-    .filter-controls {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    @media (max-width: 600px) {
-      .filter-controls { grid-template-columns: 1fr; }
-    }
-
-    .search-input {
-      width: 100%;
-      background: var(--surface-elevated);
-      border: 1.5px solid var(--accent-border);
-      color: var(--text);
-      padding: 10px 14px;
-      border-radius: var(--radius-pill);
-      font-size: 0.84rem;
-      outline: none;
-      margin-bottom: 12px;
-    }
-    .search-input:focus {
-      border-color: var(--accent);
-      background: #ffffff;
-    }
-
-    /* Chunk Pagination Buttons */
-    .chunk-actions-box {
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid #e2e8f0;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      align-items: center;
-    }
-    .btn-load-more {
-      width: 100%;
-      background: var(--accent-soft);
-      border: 1.5px solid var(--accent-border);
-      color: var(--accent);
-      padding: 11px 14px;
-      border-radius: var(--radius-pill);
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-load-more:hover:not(:disabled) {
-      background: #e1ecf6;
-    }
-    .btn-load-more:disabled { opacity: 0.6; cursor: default; }
-    .btn-load-archive {
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      font-size: 0.74rem;
-      text-decoration: underline;
-      cursor: pointer;
-      padding: 4px 8px;
-    }
-
-    /* Trends View */
-    .range-pills {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-    .range-pill {
-      background: var(--surface-elevated);
-      border: 1.5px solid var(--accent-border);
-      color: var(--text-muted);
-      padding: 6px 12px;
-      border-radius: var(--radius-pill);
-      font-size: 0.74rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .range-pill.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-    }
-    .date-range-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .chart-wrapper {
-      position: relative;
-      width: 100%;
-      height: 270px;
-      background: var(--surface-elevated);
-      border: 1.5px solid var(--teal-border);
-      border-radius: var(--radius-md);
-      padding: 12px;
-      margin-bottom: 14px;
-    }
-
-    /* Detail View */
-    .detail-nav { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
-    .back-btn {
-      background: var(--surface);
-      border: 1.5px solid var(--accent-border);
-      color: var(--accent);
-      padding: 7px 14px;
-      border-radius: var(--radius-pill);
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: var(--shadow-card);
-    }
-
-    .month-header {
-      font-size: 0.73rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--accent);
-      padding: 8px 10px 6px;
-      font-weight: 700;
-      background: var(--accent-soft);
-      border: 1px solid var(--accent-border);
-      border-radius: 10px;
-      margin-top: 14px;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    /* Transaction Bubbles */
-    .tx-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-      background: var(--surface);
-      border: 1.5px solid var(--teal-border);
-      border-radius: 14px;
-      gap: 8px;
-      box-shadow: 0 2px 6px rgba(30, 41, 59, 0.03);
-    }
-    .tx-item:last-child { margin-bottom: 0; }
-    .tx-item.cleared-tx { opacity: 1; }
-    .tx-item.pending-tx {
-      opacity: 0.78;
-      border-color: var(--amber-border);
-      background: var(--amber-soft);
-      border-style: dashed;
-    }
-    .tx-item.scheduled-tx {
-      opacity: 0.85;
-      border-color: var(--accent-border);
-      background: var(--accent-soft);
-      border-style: dashed;
-    }
-    .tx-left { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
-    .tx-payee { font-size: 0.85rem; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .tx-sub { font-size: 0.7rem; color: var(--text-muted); }
-    .tx-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .tx-amt-stack {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 2px;
-      margin-right: 2px;
-    }
-    .tx-amt { font-size: 0.87rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .tx-running-bal {
-      font-size: 0.68rem;
-      color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
-    }
-    .tx-running-bal.projected { color: var(--accent); font-weight: 600; }
-
-    .tag-scheduled-pill {
-      background: #ffffff;
-      color: var(--accent);
-      border: 1px solid var(--accent-border);
-      padding: 1px 6px;
-      border-radius: var(--radius-pill);
-      font-size: 0.6rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-    .tag-staged-pill {
-      background: var(--amber-soft);
-      color: var(--warning);
-      border: 1px solid var(--amber-border);
-      padding: 1px 6px;
-      border-radius: var(--radius-pill);
-      font-size: 0.6rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-
-    .pending-check-wrap {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      padding: 2px;
-    }
-    .pending-checkbox {
-      width: 17px;
-      height: 17px;
-      accent-color: var(--amber);
-      cursor: pointer;
-    }
-
-    .btn-tx-action {
-      background: var(--surface);
-      border: 1.5px solid var(--accent-border);
-      color: var(--accent);
-      width: 26px;
-      height: 26px;
-      border-radius: 8px;
-      font-size: 0.72rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-    .btn-tx-action.del {
-      border-color: var(--rose-border);
-      color: var(--negative);
-    }
-
-    /* Form & Chips */
-    .form-group { margin-bottom: 12px; position: relative; }
-    .form-group label {
-      display: block;
-      font-size: 0.71rem;
-      color: var(--text-muted);
-      margin-bottom: 5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-    input[type="text"], input[type="number"], input[type="date"], select {
-      width: 100%;
-      background: var(--surface-elevated);
-      border: 1.5px solid var(--accent-border);
-      color: var(--text);
-      padding: 10px 12px;
-      border-radius: var(--radius-md);
-      font-size: 0.86rem;
-      outline: none;
-    }
-    input:focus, select:focus {
-      border-color: var(--accent);
-      background: #ffffff;
-    }
-
-    .pending-form-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--amber-soft);
-      border: 1.5px solid var(--amber-border);
-      border-radius: var(--radius-md);
-      padding: 10px 12px;
-      margin-bottom: 14px;
-      cursor: pointer;
-    }
-    .pending-form-row span { font-size: 0.8rem; font-weight: 700; color: var(--text); }
-    .pending-form-row small { display: block; font-size: 0.69rem; color: var(--text-muted); }
-    .pending-form-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--amber); cursor: pointer; }
-
-    /* Payee Autocomplete */
-    .autocomplete-list {
-      display: none;
-      position: absolute;
-      top: 100%;
-      left: 0;
-      right: 0;
-      margin-top: 4px;
-      background: var(--surface);
-      border: 1.5px solid var(--accent-border);
-      border-radius: var(--radius-md);
-      box-shadow: var(--shadow-float);
-      z-index: 90;
-      max-height: 220px;
-      overflow-y: auto;
-    }
-    .autocomplete-list.open { display: block; }
-    .autocomplete-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 12px;
-      border-bottom: 1px solid #eef2f6;
-      cursor: pointer;
-    }
-    .autocomplete-item:last-child { border-bottom: none; }
-    .autocomplete-item:hover { background: var(--accent-soft); }
-    .ac-name { font-size: 0.86rem; font-weight: 600; color: var(--text); }
-    .ac-name mark { background: transparent; color: var(--accent); font-weight: 800; }
-    .ac-meta {
-      font-size: 0.68rem;
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 2px 8px;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--accent-border);
-    }
-
-    /* Chips */
-    .chip-scroll { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; }
-    .chip {
-      background: var(--teal-soft);
-      border: 1.5px solid var(--teal-border);
-      color: var(--text);
-      padding: 6px 13px;
-      border-radius: var(--radius-pill);
-      font-size: 0.76rem;
-      white-space: nowrap;
-      cursor: pointer;
-      font-weight: 600;
-    }
-    .chip:hover { background: #e2f0ef; }
-
-    .btn {
-      width: 100%;
-      background: var(--accent);
-      color: #ffffff;
-      border: none;
-      padding: 13px;
-      border-radius: var(--radius-pill);
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
-      box-shadow: var(--shadow-card);
-    }
-    .btn:hover { background: var(--accent-hover); }
-    .btn.income-btn { background: var(--sage); color: #ffffff; }
-
-    .split-toggle-box {
-      background: var(--teal-soft);
-      border: 1.5px solid var(--teal-border);
-      border-radius: var(--radius-md);
-      padding: 12px;
-      margin-bottom: 12px;
-    }
-    .split-header { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
-
-    /* Bill Cards */
-    .bill-group {
-      margin-bottom: 14px;
-      border: 1.5px solid var(--accent-border);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      background: var(--surface);
-      box-shadow: var(--shadow-card);
-    }
-    .bill-group-header {
-      background: var(--accent-soft);
-      padding: 10px 14px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      display: flex;
-      justify-content: space-between;
-      color: var(--text);
-      border-bottom: 1px solid var(--accent-border);
-    }
-    .bill-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 14px;
-      border-bottom: 1px solid #eef2f6;
-      font-size: 0.82rem;
-      color: var(--text);
-    }
-    .bill-item:last-child { border-bottom: none; }
-    .bill-item.cleared { opacity: 0.55; }
-    .bill-right { display: flex; align-items: center; gap: 8px; }
-    .tag-auto {
-      background: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid var(--accent-border);
-      padding: 1px 7px;
-      border-radius: var(--radius-pill);
-      font-size: 0.64rem;
-      font-weight: 700;
-    }
-    .tag-manual {
-      background: var(--rose-soft);
-      color: var(--negative);
-      border: 1px solid var(--rose-border);
-      padding: 1px 7px;
-      border-radius: var(--radius-pill);
-      font-size: 0.64rem;
-      font-weight: 700;
-    }
-    .tag-status-cleared {
-      background: var(--sage-soft);
-      color: var(--positive);
-      border: 1px solid var(--sage-border);
-      padding: 1px 7px;
-      border-radius: var(--radius-pill);
-      font-size: 0.64rem;
-      font-weight: 700;
-    }
-    .tag-status-pending {
-      background: var(--amber-soft);
-      color: var(--warning);
-      border: 1px solid var(--amber-border);
-      padding: 1px 7px;
-      border-radius: var(--radius-pill);
-      font-size: 0.64rem;
-      font-weight: 600;
-    }
-    .btn-manual-pay {
-      background: var(--accent);
-      color: #ffffff;
-      border: none;
-      padding: 5px 10px;
-      border-radius: var(--radius-pill);
-      font-size: 0.7rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    /* Floating Pill Bottom Navigation Dock */
-    .nav-dock {
-      position: fixed;
-      bottom: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: calc(100% - 24px);
-      max-width: 680px;
-      height: 64px;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(14px);
-      border: 1.5px solid var(--accent-border);
-      border-radius: var(--radius-pill);
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
-      z-index: 50;
-      padding: 0 8px;
-      box-shadow: var(--shadow-float);
-    }
-
-    .nav-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      color: var(--text-muted);
-      font-size: 0.64rem;
-      cursor: pointer;
-      border: none;
-      background: none;
-      flex: 1;
-      font-weight: 600;
-      padding: 6px 2px;
-      border-radius: var(--radius-pill);
-    }
-
-    .nav-item.active {
-      color: var(--accent);
-      font-weight: 700;
-      background: var(--accent-soft);
-    }
-
-    .nav-item.active svg { stroke: var(--accent); }
-    .nav-item svg { width: 19px; height: 19px; }
-
-    #toast {
-      display: none;
-      position: fixed;
-      top: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--sage-soft);
-      color: var(--positive);
-      border: 1.5px solid var(--sage-border);
-      padding: 9px 18px;
-      border-radius: var(--radius-pill);
-      font-size: 0.78rem;
-      font-weight: 700;
-      z-index: 100;
-      box-shadow: var(--shadow-float);
-    }
-
-    /* Modals */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(30, 41, 59, 0.35);
-      backdrop-filter: blur(4px);
-      z-index: 200;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-card {
-      background: var(--surface);
-      border: 1.5px solid var(--accent-border);
-      border-radius: 22px;
-      max-width: 400px;
-      width: 100%;
-      padding: 22px;
-      box-shadow: var(--shadow-float);
-    }
-    .modal-badge {
-      display: inline-block;
-      background: var(--amber-soft);
-      color: var(--warning);
-      border: 1px solid var(--amber-border);
-      font-size: 0.68rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      padding: 3px 9px;
-      border-radius: var(--radius-pill);
-      margin-bottom: 10px;
-    }
-    .modal-badge.danger {
-      background: var(--rose-soft);
-      color: var(--negative);
-      border-color: var(--rose-border);
-    }
-    .modal-badge.info {
-      background: var(--accent-soft);
-      color: var(--accent);
-      border-color: var(--accent-border);
-    }
-    .modal-title { font-size: 1.04rem; font-weight: 700; color: var(--text); margin-bottom: 6px; }
-    .modal-body { font-size: 0.84rem; color: var(--text-muted); line-height: 1.45; margin-bottom: 14px; }
-    .modal-match-box {
-      background: var(--surface-elevated);
-      border: 1.5px solid var(--teal-border);
-      border-radius: var(--radius-md);
-      padding: 10px 12px;
-      margin-bottom: 14px;
-      font-size: 0.8rem;
-    }
-    .modal-match-row { display: flex; justify-content: space-between; margin-bottom: 4px; }
-    .modal-match-row:last-child { margin-bottom: 0; }
-    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .btn-modal-no {
-      background: var(--surface-elevated);
-      color: var(--text);
-      border: 1.5px solid var(--accent-border);
-      padding: 10px;
-      border-radius: var(--radius-pill);
-      font-size: 0.84rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-modal-yes {
-      background: var(--amber);
-      color: #ffffff;
-      border: none;
-      padding: 10px;
-      border-radius: var(--radius-pill);
-      font-size: 0.84rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-modal-yes.danger { background: var(--rose); }
-    .btn-modal-yes.primary { background: var(--accent); }
-  </style>
+  <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
 
-  <div id="toast">✓ Saved to Google Sheet</div>
+  <div id="toast">Saved</div>
 
-  <!-- DUPLICATE / DELETE CONFIRMATION POPUP MODAL -->
+  <!-- Confirm / Duplicate / Delete Modal -->
   <div class="modal-backdrop" id="confirm-modal">
     <div class="modal-card">
       <div class="modal-badge" id="modal-badge">Possible Duplicate</div>
       <div class="modal-title" id="modal-title">Already in Your Ledger</div>
-      <div class="modal-body" id="modal-body">
-        A transaction with the same name, date, and amount already exists. Do you still want to log this one?
-      </div>
+      <div class="modal-body" id="modal-body"></div>
       <div class="modal-match-box" id="modal-match-details"></div>
       <div class="modal-actions">
-        <button type="button" class="btn-modal-no" id="modal-no-btn" onclick="resolveConfirmModal(false)">No, Cancel</button>
-        <button type="button" class="btn-modal-yes" id="modal-yes-btn" onclick="resolveConfirmModal(true)">Yes, Log Anyway</button>
+        <button type="button" class="btn-modal-no" id="modal-no-btn">No, Cancel</button>
+        <button type="button" class="btn-modal-yes" id="modal-yes-btn">Yes, Continue</button>
       </div>
     </div>
   </div>
 
-  <!-- COMBINED EDIT TRANSACTION (ENVELOPE + AMOUNT) MODAL -->
+  <!-- Edit Transaction Modal -->
   <div class="modal-backdrop" id="edit-tx-modal">
     <div class="modal-card">
       <div class="modal-badge info">Edit Transaction</div>
       <div class="modal-title">Update Envelope or Amount</div>
-      <div class="modal-body">
-        Change the category envelope, dollar amount, or both. Your Google Sheet balances recalculate automatically.
-      </div>
+      <div class="modal-body">Change the category envelope, dollar amount, or both. Your Google Sheet balances recalculate automatically.</div>
       <div class="modal-match-box" id="edit-modal-details"></div>
       <div class="form-group">
-        <label>Category Envelope</label>
-        <select id="edit-new-envelope">
-          <option value="Groceries">Groceries</option>
-          <option value="Food">Food (Dining Out)</option>
-          <option value="Car">Car</option>
-          <option value="Entertainment">Entertainment</option>
-          <option value="Beauty/Clothes">Beauty/Clothes</option>
-          <option value="House">House</option>
-          <option value="Miscellaneous">Miscellaneous</option>
-          <option value="Teaching">Teaching</option>
-          <option value="School">School</option>
-          <option value="Travel">Travel</option>
-          <option value="Body/Health">Body/Health</option>
-          <option value="Christmas/Gifts">Christmas/Gifts</option>
-          <option value="Rent">Rent</option>
-          <option value="Streaming/Subscriptions">Streaming/Subscriptions</option>
-          <option value="Phones">Phones</option>
-          <option value="Insurance">Insurance</option>
-          <option value="Utilities">Utilities</option>
-          <option value="Interest Charge">Interest Charge</option>
-          <option value="Cash">Cash</option>
-          <option value="USAA Debt Loan">USAA Debt Loan</option>
-          <option value="Income">Income</option>
-          <option value="Transfer">Transfer</option>
-        </select>
+        <label for="edit-new-envelope">Category Envelope</label>
+        <select id="edit-new-envelope"></select>
       </div>
       <div class="form-group">
-        <label>Dollar Amount ($)</label>
-        <input type="number" step="0.01" min="0.01" id="edit-new-amount" placeholder="0.00">
+        <label for="edit-new-amount">Dollar Amount ($)</label>
+        <input type="number" step="0.01" min="0.01" id="edit-new-amount" placeholder="0.00" />
       </div>
       <div class="modal-actions">
-        <button type="button" class="btn-modal-no" onclick="closeEditTxModal()">Cancel</button>
-        <button type="button" class="btn-modal-yes primary" onclick="submitEditTx()">Save Changes</button>
+        <button type="button" class="btn-modal-no" id="btn-edit-cancel">Cancel</button>
+        <button type="button" class="btn-modal-yes primary" id="btn-edit-save">Save Changes</button>
       </div>
     </div>
   </div>
 
+  <!-- Move Money / Cover Overspending Modal -->
+  <div class="modal-backdrop" id="move-money-modal">
+    <div class="modal-card">
+      <div class="modal-badge info">Move Money</div>
+      <div class="modal-title">Reallocate Envelope Budget</div>
+      <div class="modal-body">Move dollars from a surplus envelope to cover overspending or adjust this month's targets.</div>
+      <form id="move-money-form">
+        <div class="form-group">
+          <label for="move-from-env">From Envelope</label>
+          <select id="move-from-env"></select>
+        </div>
+        <div class="form-group">
+          <label for="move-to-env">To Envelope</label>
+          <select id="move-to-env"></select>
+        </div>
+        <div class="form-group">
+          <label for="move-amount">Amount to Move ($)</label>
+          <input type="number" step="0.01" min="0.01" id="move-amount" placeholder="0.00" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-modal-no" id="btn-move-cancel">Cancel</button>
+          <button type="submit" class="btn-modal-yes primary">Move Money</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- One-Tap Account Reconciliation Modal -->
+  <div class="modal-backdrop" id="reconcile-modal">
+    <div class="modal-card">
+      <div class="modal-badge info">Reconcile</div>
+      <div class="modal-title">Match Bank Posted Balance</div>
+      <div class="modal-body">Enter your bank's current posted balance and check off pending transactions that have cleared.</div>
+      <div class="form-group">
+        <label for="rec-account">Account</label>
+        <select id="rec-account"></select>
+      </div>
+      <div class="form-group">
+        <label for="rec-bank-balance">Bank Posted Balance ($)</label>
+        <input type="number" step="0.01" id="rec-bank-balance" placeholder="e.g. 1250.40" />
+      </div>
+      <div class="modal-match-box" id="rec-delta-box"></div>
+      <div class="reconcile-list" id="rec-pending-list"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-modal-no" id="btn-rec-cancel">Close</button>
+        <button type="button" class="btn-modal-yes primary" id="btn-rec-apply">Clear Checked</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settings-modal">
+    <div class="modal-card">
+      <div class="modal-badge info">Settings &amp; Privacy</div>
+      <div class="modal-title">Connect Google Sheet</div>
+      <div class="modal-body">Your Apps Script URL and access token are stored <strong>only in this browser's localStorage</strong> — never in the public GitHub repo.</div>
+      <form id="settings-form">
+        <div class="form-group">
+          <label for="cfg-script-url">Apps Script Web App URL</label>
+          <input type="url" id="cfg-script-url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label for="cfg-api-token">Access Token (AEGIS_API_TOKEN)</label>
+          <input type="password" id="cfg-api-token" placeholder="Passphrase from Script Properties" autocomplete="off" />
+        </div>
+        <div id="cfg-test-status" style="font-size:0.75rem; margin-bottom:10px; min-height:1em;"></div>
+        <div class="modal-actions" style="margin-top:4px;">
+          <button type="button" class="btn-modal-no" id="btn-cfg-test">Test Connection</button>
+          <button type="submit" class="btn-modal-yes primary">Save &amp; Sync</button>
+        </div>
+      </form>
+      <hr class="settings-divider" />
+      <div class="settings-row"><span>Move to phone / another browser</span><button type="button" class="link-btn" id="btn-copy-setup-link">Copy Setup Link</button></div>
+      <div class="settings-row"><span>Appearance</span><button type="button" class="link-btn" id="btn-toggle-theme">Switch to Dark Mode</button></div>
+      <div class="settings-row"><span>Export loaded transactions</span><button type="button" class="link-btn" id="btn-cfg-export-csv">Export CSV</button></div>
+      <div class="settings-row"><span>Preview with sample data</span><button type="button" class="link-btn" id="btn-cfg-demo">Try Demo Mode</button></div>
+      <hr class="settings-divider" />
+      <div class="settings-row" style="margin-bottom:6px;"><span id="cfg-queue-summary" style="color:var(--text-muted); font-size:0.76rem;">No pending offline writes.</span></div>
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <button type="button" class="link-btn" id="btn-cfg-retry-queue">Retry Queue</button>
+        <button type="button" class="link-btn" id="btn-cfg-clear-queue">Clear Queue</button>
+        <button type="button" class="link-btn" id="btn-cfg-disconnect" style="color:var(--negative); border-color:var(--rose-border); margin-left:auto;">Disconnect</button>
+      </div>
+      <button type="button" class="btn secondary" id="btn-settings-close">Close</button>
+    </div>
+  </div>
+
+  <!-- Header -->
   <header>
     <div class="brand">
-      <div class="brand-logo">🛡️</div>
+      <div class="brand-logo"><img src="icons/icon.svg" alt="Aegis" /></div>
       <span>Aegis Budget</span>
     </div>
-    <div class="live-sync" onclick="fetchSheetData()">
-      <div class="live-dot" id="sync-dot"></div>
-      <span id="sync-status">Google Sheet Live</span>
+    <div class="header-actions">
+      <button type="button" class="live-sync" id="live-sync-pill" title="Sync now">
+        <span class="live-dot" id="sync-dot"></span>
+        <span id="sync-status">Connect Sheet</span>
+      </button>
+      <button type="button" class="icon-btn" id="btn-open-settings" aria-label="Settings" title="Settings">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+      </button>
     </div>
   </header>
 
   <div class="container">
-    <!-- VIEW 1: ENVELOPES (DASHBOARD) -->
+    <div id="global-status-banner" class="status-banner" style="display:none;"></div>
+
+    <!-- Onboarding -->
+    <div id="setup-hero" class="setup-card" style="display:none;">
+      <h2>Welcome to Aegis Budget</h2>
+      <p>This public GitHub Pages shell stores <strong>zero personal financial data</strong> in the repository. Connect your own Google Sheet's Apps Script URL and access token (stored privately in this browser), or preview with synthetic sample data.</p>
+      <div class="setup-actions">
+        <button type="button" class="btn" id="btn-setup-connect">Connect My Google Sheet</button>
+        <button type="button" class="btn secondary" id="btn-setup-demo">Try Demo Mode</button>
+      </div>
+    </div>
+
+    <!-- VIEW 1: ENVELOPES -->
     <div id="view-dashboard" class="view-panel">
-      <div class="upcoming-strip-label">
-        <span>Next 4 Scheduled Transactions</span>
-        <span id="upcoming-range-label" style="color: var(--text-dim);">Next Rotation</span>
-      </div>
-      <div class="upcoming-grid" id="upcoming-tiles-container">
-        <div class="upcoming-tile"><span class="upcoming-date">Loading...</span></div>
-        <div class="upcoming-tile"><span class="upcoming-date">Loading...</span></div>
-        <div class="upcoming-tile"><span class="upcoming-date">Loading...</span></div>
-        <div class="upcoming-tile"><span class="upcoming-date">Loading...</span></div>
-      </div>
-
+      <div class="upcoming-strip-label"><span>Next 4 Scheduled Transactions</span><span style="color:var(--text-dim);">Next Rotation</span></div>
+      <div class="upcoming-grid" id="upcoming-tiles-container"></div>
       <div class="kpi-grid">
-        <div class="kpi-card featured">
-          <div class="kpi-label">Safe to Spend Per Day</div>
-          <div class="kpi-val" id="kpi-daily" style="color: var(--accent);">$0.00<span style="font-size: 0.72rem; font-weight: 500; color: var(--text-muted);">/day</span></div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Remaining to Spend</div>
-          <div class="kpi-val" id="kpi-remaining">$0.00</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Days in Cycle</div>
-          <div class="kpi-val" id="kpi-days" style="color: var(--warning);">--</div>
-        </div>
+        <div class="kpi-card featured"><div class="kpi-label">Safe to Spend Per Day</div><div class="kpi-val" id="kpi-daily" style="color:var(--accent);">$0.00<span style="font-size:0.72rem; font-weight:500; color:var(--text-muted);">/day</span></div></div>
+        <div class="kpi-card"><div class="kpi-label">Remaining to Spend</div><div class="kpi-val" id="kpi-remaining">$0.00</div></div>
+        <div class="kpi-card"><div class="kpi-label">Days in Cycle</div><div class="kpi-val" id="kpi-days" style="color:var(--warning);">--</div></div>
       </div>
-
       <div class="panel">
-        <div class="panel-header">
-          <span class="panel-title" id="panel-title">All Envelopes</span>
-          <span style="font-size: 0.72rem; color: var(--text-muted);">Tap any envelope for history</span>
-        </div>
-        <div id="envelopes-container">
-          <p style="color: var(--text-muted); font-size: 0.85rem;">Connecting to Google Sheet...</p>
-        </div>
+        <div class="panel-header"><span class="panel-title">All Envelopes</span><span style="font-size:0.72rem; color:var(--text-muted);">Tick = month pace • Tap Move/Cover to reallocate</span></div>
+        <div id="envelopes-container"></div>
       </div>
     </div>
 
-    <!-- VIEW 2: ENVELOPE DETAIL / HISTORY DRILLDOWN -->
-    <div id="view-detail" class="view-panel" style="display: none;">
-      <div class="detail-nav">
-        <button class="back-btn" onclick="closeEnvelopeDetail()">← Back</button>
-        <h2 style="font-size: 1.05rem; font-weight: 700;" id="detail-env-title">Envelope Details</h2>
-      </div>
-
+    <!-- VIEW 2: ENVELOPE DETAIL -->
+    <div id="view-detail" class="view-panel" style="display:none;">
+      <div class="detail-nav"><button type="button" class="back-btn" id="btn-detail-back">← Back</button><h2 style="font-size:1.05rem; font-weight:700;" id="detail-env-title">Envelope Details</h2></div>
       <div class="kpi-grid">
-        <div class="kpi-card featured">
-          <div class="kpi-label">Remaining Balance</div>
-          <div class="kpi-val" id="detail-remaining" style="color: var(--accent);">$0.00</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Monthly Target</div>
-          <div class="kpi-val" id="detail-target">$0.00</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">This Month Spent</div>
-          <div class="kpi-val" id="detail-spent" style="color: var(--negative);">$0.00</div>
-        </div>
+        <div class="kpi-card featured"><div class="kpi-label">Remaining Balance</div><div class="kpi-val" id="detail-remaining" style="color:var(--accent);">$0.00</div></div>
+        <div class="kpi-card"><div class="kpi-label">Monthly Target</div><div class="kpi-val" id="detail-target">$0.00</div></div>
+        <div class="kpi-card"><div class="kpi-label">This Month Spent</div><div class="kpi-val" id="detail-spent" style="color:var(--negative);">$0.00</div></div>
       </div>
-
       <div class="panel">
-        <div class="panel-header">
-          <span class="panel-title">Transaction History</span>
-          <span style="font-size: 0.74rem; color: var(--text-muted);">Upcoming, Current &amp; Previous</span>
-        </div>
-        <div id="detail-tx-container">
-          <p style="color: var(--text-muted); font-size: 0.85rem;">Loading transactions...</p>
-        </div>
+        <div class="panel-header"><span class="panel-title">Transaction History</span><span style="font-size:0.74rem; color:var(--text-muted);">Upcoming &amp; Recent</span></div>
+        <div id="detail-tx-container"></div>
       </div>
     </div>
 
-    <!-- VIEW 3: DEDICATED FILTERABLE TRANSACTIONS LIST -->
-    <div id="view-transactions" class="view-panel" style="display: none;">
+    <!-- VIEW 3: HISTORY -->
+    <div id="view-transactions" class="view-panel" style="display:none;">
       <div class="panel">
         <div class="panel-header">
-          <div>
-            <span class="panel-title">Transaction History</span>
-            <span id="tx-summary-tag" style="font-size:0.72rem; color:var(--text-muted); margin-left:8px;"></span>
+          <div><span class="panel-title">Transaction History</span><span id="tx-summary-tag" style="font-size:0.72rem; color:var(--text-muted); margin-left:6px;"></span></div>
+          <div class="panel-action-row">
+            <button type="button" class="link-btn" id="btn-filter-pending">Pending Only</button>
+            <button type="button" class="link-btn" id="btn-export-csv">CSV</button>
+            <button type="button" class="link-btn" id="btn-filter-reset">Reset</button>
           </div>
-          <button style="background:none; border:none; color:var(--accent); font-size:0.76rem; font-weight:700; cursor:pointer;" onclick="resetTxFilters()">Reset All</button>
         </div>
-
-        <input type="text" class="search-input" id="filter-payee" placeholder="Search payee or notes (e.g. Walmart, Evergy)" oninput="applyTxFilters()">
-
+        <input type="text" class="search-input" id="filter-payee" placeholder="Search payee or notes..." />
         <div class="filter-controls">
-          <div>
-            <label style="font-size:0.7rem; color:var(--text-muted); display:block; margin-bottom:4px; font-weight:700; text-transform:uppercase;">Filter by Envelope:</label>
-            <select id="filter-envelope" onchange="applyTxFilters()">
-              <option value="ALL">All Envelopes</option>
-              <option value="Groceries">Groceries</option>
-              <option value="Food">Food (Dining Out)</option>
-              <option value="Car">Car</option>
-              <option value="Entertainment">Entertainment</option>
-              <option value="Beauty/Clothes">Beauty/Clothes</option>
-              <option value="House">House</option>
-              <option value="Miscellaneous">Miscellaneous</option>
-              <option value="Teaching">Teaching</option>
-              <option value="School">School</option>
-              <option value="Travel">Travel</option>
-              <option value="Body/Health">Body/Health</option>
-              <option value="Christmas/Gifts">Christmas/Gifts</option>
-              <option value="Rent">Rent</option>
-              <option value="Streaming/Subscriptions">Streaming/Subscriptions</option>
-              <option value="Phones">Phones</option>
-              <option value="Insurance">Insurance</option>
-              <option value="Utilities">Utilities</option>
-              <option value="Interest Charge">Interest Charge</option>
-              <option value="Cash">Cash</option>
-              <option value="USAA Debt Loan">USAA Debt Loan</option>
-              <option value="Income">Income</option>
-              <option value="Transfer">Transfer</option>
-            </select>
-          </div>
-          <div>
-            <label style="font-size:0.7rem; color:var(--text-muted); display:block; margin-bottom:4px; font-weight:700; text-transform:uppercase;">Filter by Account:</label>
-            <select id="filter-account" onchange="applyTxFilters()">
-              <option value="ALL">All Accounts</option>
-              <option value="Chase">Chase</option>
-              <option value="USAA Credit Card">USAA Credit Card</option>
-              <option value="USAA Checking">USAA Checking</option>
-              <option value="USAA Savings">USAA Savings</option>
-              <option value="American Express">American Express</option>
-              <option value="Discover">Discover</option>
-              <option value="Vantage West Credit Card">Vantage West Credit Card</option>
-              <option value="Vantage West Credit Union">Vantage West Credit Union</option>
-              <option value="USAA Debt Loan">USAA Debt Loan</option>
-            </select>
-          </div>
+          <div><label style="font-size:0.7rem; color:var(--text-muted); display:block; margin-bottom:4px; font-weight:700; text-transform:uppercase;">Filter by Envelope:</label><select id="filter-envelope"><option value="ALL">All Envelopes</option></select></div>
+          <div><label style="font-size:0.7rem; color:var(--text-muted); display:block; margin-bottom:4px; font-weight:700; text-transform:uppercase;">Filter by Account:</label><select id="filter-account"><option value="ALL">All Accounts</option></select></div>
         </div>
-
-        <div style="font-size: 0.7rem; color: var(--text-muted); margin-bottom: 10px;">
-          Solid Teal = Cleared • Dashed Amber = Pending • Dashed Blue = Scheduled
-        </div>
-
-        <div id="master-tx-container">
-          <p style="color: var(--text-muted); font-size: 0.85rem; padding: 12px 0;">Loading transactions...</p>
-        </div>
-
-        <div class="chunk-actions-box" id="history-chunk-footer" style="display: none;">
-          <button type="button" class="btn-load-more" id="btn-load-more-months" onclick="loadMoreHistoryChunk()">Show 3 More Months</button>
-          <button type="button" class="btn-load-archive" id="btn-load-full-archive" onclick="loadFullArchive()">Search All Years (2021–Present)</button>
+        <div style="font-size:0.7rem; color:var(--text-muted); margin-bottom:10px;">Solid Teal = Cleared • Dashed Amber = Pending • Dashed Blue = Scheduled</div>
+        <div id="master-tx-container"></div>
+        <div class="chunk-actions-box" id="history-chunk-footer" style="display:none;">
+          <button type="button" class="btn-load-more" id="btn-load-more-months">Show 3 More Months</button>
+          <button type="button" class="btn-load-archive" id="btn-load-full-archive">Search All Years</button>
         </div>
       </div>
     </div>
 
-    <!-- VIEW 4: MASTER ACCOUNT BALANCES -->
-    <div id="view-accounts" class="view-panel" style="display: none;">
+    <!-- VIEW 4: ACCOUNTS, CASH-FLOW TROUGH & DEBT SIMULATOR -->
+    <div id="view-accounts" class="view-panel" style="display:none;">
       <div class="panel">
         <div class="panel-header">
           <span class="panel-title">Master Account Balances</span>
-          <span style="font-size: 0.74rem; color: var(--text-muted);">Budget vs. Bank Cleared</span>
+          <div class="panel-action-row">
+            <button type="button" class="link-btn" id="btn-open-reconcile">Reconcile</button>
+          </div>
         </div>
-        <div id="debt-payoff-banner" class="debt-banner" style="display: none;"></div>
-        <div id="accounts-container">
-          <p style="color: var(--text-muted); font-size: 0.85rem;">Connecting to Google Sheet...</p>
+        <div id="debt-payoff-banner" class="debt-banner" style="display:none;"></div>
+        <div id="accounts-container"></div>
+      </div>
+
+      <div class="panel" id="checking-forecast-panel" style="display:none;">
+        <div class="panel-header">
+          <span class="panel-title">30-Day Checking Balance Forecast</span>
+          <span class="trough-pill" id="checking-trough-pill">Lowest: —</span>
         </div>
+        <div class="chart-wrapper debt-chart"><canvas id="checking-forecast-canvas"></canvas></div>
+      </div>
+
+      <div class="panel" id="debt-waterfall-panel" style="display:none;">
+        <div class="panel-header">
+          <span class="panel-title">Debt Payoff &amp; What-If Simulator</span>
+          <span style="font-size:0.72rem; color:var(--text-muted);">Live client-side preview</span>
+        </div>
+        <div class="sim-box">
+          <div class="sim-top-row">
+            <span style="font-size:0.76rem; font-weight:700;">Extra Payment: <strong id="sim-extra-label" style="color:var(--accent);">+$0/mo</strong></span>
+            <div class="sim-toggle">
+              <button type="button" class="active" id="btn-sim-avalanche">Avalanche</button>
+              <button type="button" id="btn-sim-snowball">Snowball</button>
+            </div>
+          </div>
+          <input type="range" min="0" max="1000" step="25" value="0" class="sim-slider" id="sim-extra-slider" />
+          <div class="sim-stats">
+            <div class="sim-stat"><span>Payoff In</span><strong id="sim-payoff-months">—</strong></div>
+            <div class="sim-stat"><span>Months Saved</span><strong id="sim-months-saved" style="color:var(--positive);">0 mo</strong></div>
+            <div class="sim-stat"><span>Interest Avoided</span><strong id="sim-interest-saved" style="color:var(--positive);">$0</strong></div>
+          </div>
+        </div>
+        <div class="chart-wrapper debt-chart"><canvas id="debt-canvas"></canvas></div>
+        <div class="debt-grid" id="debt-accounts-grid"></div>
       </div>
     </div>
 
-    <!-- VIEW 5: ITEMISED MONTHLY BILLS -->
-    <div id="view-bills" class="view-panel" style="display: none;">
+    <!-- VIEW 5: BILLS & ANNUAL SINKING FUND -->
+    <div id="view-bills" class="view-panel" style="display:none;">
       <div class="kpi-grid">
-        <div class="kpi-card featured">
-          <div class="kpi-label">Month Bills Cleared</div>
-          <div class="kpi-val" id="bills-kpi-cleared" style="color: var(--positive);">$0.00</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Still Scheduled to Draft</div>
-          <div class="kpi-val" id="bills-kpi-pending">$0.00</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Total Monthly Fixed</div>
-          <div class="kpi-val" id="bills-kpi-total">$0.00</div>
-        </div>
+        <div class="kpi-card featured"><div class="kpi-label">Month Bills Cleared</div><div class="kpi-val" id="bills-kpi-cleared" style="color:var(--positive);">$0.00</div></div>
+        <div class="kpi-card"><div class="kpi-label">Still Scheduled</div><div class="kpi-val" id="bills-kpi-pending">$0.00</div></div>
+        <div class="kpi-card"><div class="kpi-label">True Monthly Cost</div><div class="kpi-val" id="bills-kpi-total">$0.00</div></div>
       </div>
-
+      <div id="bill-alerts-banner" class="bill-alert-banner" style="display:none;"></div>
       <div class="panel">
-        <div class="panel-header">
-          <span class="panel-title">Committed Bills by Payment Account</span>
-          <span id="bills-month-tag" style="font-size:0.74rem; color:var(--text-muted);">Current Billing Cycle</span>
-        </div>
-        <div id="bills-dynamic-container">
-          <p style="color: var(--text-muted); font-size: 0.85rem;">Checking cleared bills...</p>
-        </div>
+        <div class="panel-header"><span class="panel-title">Committed Bills &amp; Sinking Fund</span><span id="bills-month-tag" style="font-size:0.74rem; color:var(--text-muted);">Current Cycle</span></div>
+        <div id="bills-dynamic-container"></div>
       </div>
     </div>
 
-    <!-- VIEW 6: SPENDING & INCOME TRENDS -->
-    <div id="view-trends" class="view-panel" style="display: none;">
+    <!-- VIEW 6: TRENDS & NET WORTH -->
+    <div id="view-trends" class="view-panel" style="display:none;">
       <div class="panel">
-        <div class="panel-header">
-          <span class="panel-title">Spending &amp; Income Trends</span>
-          <span id="trends-grouping-tag" style="font-size:0.72rem; color:var(--text-muted);">Monthly View</span>
-        </div>
-
+        <div class="panel-header"><span class="panel-title">Spending &amp; Income Trends</span><span id="trends-grouping-tag" style="font-size:0.72rem; color:var(--text-muted);">Monthly View</span></div>
         <div class="form-group">
-          <label>Chart Focus</label>
-          <select id="trends-focus" onchange="fetchAndRenderTrends()">
+          <label for="trends-focus">Chart Focus</label>
+          <select id="trends-focus">
             <option value="OVERALL">Overall: Money In vs. Money Out</option>
             <option value="SPEND_ONLY">Overall: Total Money Out Only</option>
             <option value="INCOME_ONLY">Overall: Total Money In Only</option>
-            <optgroup label="Specific Envelopes">
-              <option value="Groceries">Groceries</option>
-              <option value="Food">Food (Dining Out)</option>
-              <option value="Car">Car</option>
-              <option value="Entertainment">Entertainment</option>
-              <option value="Beauty/Clothes">Beauty/Clothes</option>
-              <option value="House">House</option>
-              <option value="Miscellaneous">Miscellaneous</option>
-              <option value="Teaching">Teaching</option>
-              <option value="School">School</option>
-              <option value="Travel">Travel</option>
-              <option value="Body/Health">Body/Health</option>
-              <option value="Christmas/Gifts">Christmas/Gifts</option>
-              <option value="Rent">Rent</option>
-              <option value="Streaming/Subscriptions">Streaming/Subscriptions</option>
-              <option value="Phones">Phones</option>
-              <option value="Insurance">Insurance</option>
-              <option value="Utilities">Utilities</option>
-              <option value="Interest Charge">Interest Charge</option>
-              <option value="Cash">Cash</option>
-              <option value="USAA Debt Loan">USAA Debt Loan</option>
-            </optgroup>
+            <optgroup label="Specific Envelopes" id="trends-env-optgroup"></optgroup>
           </select>
         </div>
-
         <label style="font-size:0.7rem; color:var(--text-muted); margin-bottom:6px; display:block; font-weight:700; text-transform:uppercase;">Timeframe Preset:</label>
         <div class="range-pills">
-          <button type="button" class="range-pill" data-range="30" onclick="setTrendsPreset(30, this)">30 Days</button>
-          <button type="button" class="range-pill" data-range="90" onclick="setTrendsPreset(90, this)">90 Days</button>
-          <button type="button" class="range-pill active" data-range="180" onclick="setTrendsPreset(180, this)">6 Months</button>
-          <button type="button" class="range-pill" data-range="365" onclick="setTrendsPreset(365, this)">1 Year</button>
-          <button type="button" class="range-pill" data-range="ALL" onclick="setTrendsPreset('ALL', this)">All Time</button>
+          <button type="button" class="range-pill" data-range="30">30 Days</button>
+          <button type="button" class="range-pill" data-range="90">90 Days</button>
+          <button type="button" class="range-pill active" data-range="180">6 Months</button>
+          <button type="button" class="range-pill" data-range="365">1 Year</button>
+          <button type="button" class="range-pill" data-range="ALL">All Time</button>
         </div>
-
         <div class="date-range-row">
-          <div>
-            <label style="font-size:0.68rem; color:var(--text-muted); display:block; margin-bottom:4px; font-weight:700; text-transform:uppercase;">Start Date</label>
-            <input type="date" id="trends-start" onchange="onCustomTrendDateChange()">
-          </div>
-          <div>
-            <label style="font-size:0.68rem; color:var(--text-muted); display:block; margin-bottom:4px; font-weight:700; text-transform:uppercase;">End Date</label>
-            <input type="date" id="trends-end" onchange="onCustomTrendDateChange()">
-          </div>
+          <div><label style="font-size:0.68rem; color:var(--text-muted); display:block; margin-bottom:4px; font-weight:700; text-transform:uppercase;">Start Date</label><input type="date" id="trends-start" /></div>
+          <div><label style="font-size:0.68rem; color:var(--text-muted); display:block; margin-bottom:4px; font-weight:700; text-transform:uppercase;">End Date</label><input type="date" id="trends-end" /></div>
         </div>
+        <div class="chart-wrapper"><canvas id="trends-canvas"></canvas></div>
+        <div class="kpi-grid" style="margin-bottom:0;">
+          <div class="kpi-card featured"><div class="kpi-label" id="trend-kpi-1-label">Period Money Out</div><div class="kpi-val" id="trend-kpi-1-val" style="color:var(--accent);">$0.00</div></div>
+          <div class="kpi-card"><div class="kpi-label" id="trend-kpi-2-label">Period Average</div><div class="kpi-val" id="trend-kpi-2-val">$0.00</div></div>
+          <div class="kpi-card"><div class="kpi-label" id="trend-kpi-3-label">Peak Period</div><div class="kpi-val" id="trend-kpi-3-val">$0.00</div></div>
+        </div>
+      </div>
 
-        <div class="chart-wrapper">
-          <canvas id="trends-canvas"></canvas>
+      <div class="panel" id="networth-panel" style="display:none;">
+        <div class="panel-header">
+          <span class="panel-title">Net Worth &amp; Runway History</span>
+          <span id="networth-runway-tag" style="font-size:0.72rem; color:var(--positive); font-weight:700;"></span>
         </div>
-
-        <div class="kpi-grid" style="margin-bottom: 0;">
-          <div class="kpi-card featured">
-            <div class="kpi-label" id="trend-kpi-1-label">Period Money Out</div>
-            <div class="kpi-val" id="trend-kpi-1-val" style="color: var(--accent);">$0.00</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-label" id="trend-kpi-2-label">Period Average</div>
-            <div class="kpi-val" id="trend-kpi-2-val">$0.00</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-label" id="trend-kpi-3-label">Peak Period</div>
-            <div class="kpi-val" id="trend-kpi-3-val">$0.00</div>
-          </div>
-        </div>
+        <div class="chart-wrapper debt-chart"><canvas id="networth-canvas"></canvas></div>
       </div>
     </div>
 
-    <!-- VIEW 7: FAST EXPENSE, INCOME & TRANSFER ENTRY -->
-    <div id="view-log" class="view-panel" style="display: none;">
+    <!-- VIEW 7: LOG SPEND -->
+    <div id="view-log" class="view-panel" style="display:none;">
       <div class="panel">
-        <div class="panel-header">
-          <span class="panel-title" id="entry-panel-title">Fast Expense Entry</span>
-          <span style="font-size:0.74rem; color:var(--text-muted);" id="offline-status-indicator">Future dates auto-stage</span>
-        </div>
-
+        <div class="panel-header"><span class="panel-title" id="entry-panel-title">Fast Expense Entry</span><span style="font-size:0.74rem; color:var(--text-muted);" id="offline-status-indicator">Future dates auto-stage</span></div>
         <div class="mode-switcher">
-          <button type="button" class="mode-btn active" id="mode-expense-btn" onclick="setEntryMode('expense')">Log Expense</button>
-          <button type="button" class="mode-btn" id="mode-income-btn" onclick="setEntryMode('income')">Log Income</button>
-          <button type="button" class="mode-btn" id="mode-transfer-btn" onclick="setEntryMode('transfer')">Transfer / Pay</button>
+          <button type="button" class="mode-btn active" id="mode-expense-btn">Log Expense</button>
+          <button type="button" class="mode-btn" id="mode-income-btn">Log Income</button>
+          <button type="button" class="mode-btn" id="mode-transfer-btn">Transfer / Pay</button>
         </div>
 
-        <!-- 1. EXPENSE FORM -->
         <div id="expense-mode-section">
-          <label style="font-size:0.7rem; color:var(--text-muted); margin-bottom:6px; display:block; font-weight:700; text-transform:uppercase;">Quick Select (Most Visited):</label>
-          <div class="chip-scroll" id="dynamic-chips">
-            <div class="chip" onclick="setPayee('Wal-Mart', 'Groceries', 'USAA Credit Card')">Wal-Mart</div>
-            <div class="chip" onclick="setPayee('Amazon', 'Teaching', 'USAA Credit Card')">Amazon</div>
-            <div class="chip" onclick="setPayee('B&B Theaters', 'Entertainment', 'USAA Credit Card')">B&amp;B Theaters</div>
-            <div class="chip" onclick="setPayee('Aldi', 'Groceries', 'Chase')">Aldi</div>
-            <div class="chip" onclick="setPayee('Caseys', 'Car', 'Chase')">Caseys</div>
-            <div class="chip" onclick="setPayee('McDonald\'s', 'Food', 'Chase')">McDonald's</div>
-            <div class="chip" onclick="setPayee('Commissary', 'Groceries', 'USAA Credit Card')">Commissary</div>
-          </div>
-
-          <form id="tx-form" onsubmit="submitTransaction(event)">
-            <div class="form-group">
-              <label>Transaction Date (Future dates stage in Next Rotation)</label>
-              <input type="date" id="tx-date" required>
-            </div>
-
+          <label style="font-size:0.7rem; color:var(--text-muted); margin-bottom:6px; display:block; font-weight:700; text-transform:uppercase;">Quick Select (Learned from History):</label>
+          <div class="chip-scroll" id="dynamic-chips"></div>
+          <form id="tx-form">
+            <div class="form-group"><label for="tx-date">Transaction Date (Future dates stage automatically)</label><input type="date" id="tx-date" required /></div>
             <div class="form-group" id="payee-field-group">
-              <label>Payee / Vendor</label>
-              <input type="text" id="tx-payee" autocomplete="off" placeholder="e.g. Cafe du Burg, Walmart, Shoppette" required oninput="onPayeeInput(this.value)" onfocus="onPayeeInput(this.value)">
+              <label for="tx-payee">Payee / Vendor</label>
+              <input type="text" id="tx-payee" autocomplete="off" placeholder="Enter merchant or payee" required />
               <div class="autocomplete-list" id="payee-autocomplete-list"></div>
+              <div class="merchant-insight-pill" id="merchant-insight-pill"></div>
             </div>
-
-            <div class="form-group">
-              <label>Category Envelope</label>
-              <select id="tx-envelope" onchange="onEnvelopeSelected(this.value)">
-                <option value="Groceries">Groceries</option>
-                <option value="Food">Food (Dining Out)</option>
-                <option value="Car">Car</option>
-                <option value="Entertainment">Entertainment</option>
-                <option value="Beauty/Clothes">Beauty/Clothes</option>
-                <option value="House">House</option>
-                <option value="Miscellaneous">Miscellaneous</option>
-                <option value="Teaching">Teaching</option>
-                <option value="School">School</option>
-                <option value="Travel">Travel</option>
-                <option value="Body/Health">Body/Health</option>
-                <option value="Christmas/Gifts">Christmas/Gifts</option>
-                <option value="Rent">Rent</option>
-                <option value="Streaming/Subscriptions">Streaming/Subscriptions</option>
-                <option value="Phones">Phones</option>
-                <option value="Insurance">Insurance</option>
-                <option value="Utilities">Utilities</option>
-                <option value="Interest Charge">Interest Charge</option>
-                <option value="Cash">Cash</option>
-                <option value="USAA Debt Loan">USAA Debt Loan</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label>Payment Account (Auto-Selected)</label>
-              <select id="tx-account">
-                <option value="Chase">Chase</option>
-                <option value="USAA Credit Card">USAA Credit Card</option>
-                <option value="USAA Checking">USAA Checking</option>
-                <option value="American Express">American Express</option>
-                <option value="Discover">Discover</option>
-                <option value="Vantage West Credit Card">Vantage West Credit Card</option>
-                <option value="USAA Savings">USAA Savings</option>
-              </select>
-            </div>
+            <div class="form-group"><label for="tx-envelope">Category Envelope</label><select id="tx-envelope"></select></div>
+            <div class="form-group"><label for="tx-account">Payment Account</label><select id="tx-account"></select></div>
 
             <div class="split-toggle-box">
-              <div class="split-header" onclick="toggleSplitMode()">
-                <span style="font-size:0.78rem; font-weight:700;" id="split-toggle-text">+ Split Between 2 Envelopes</span>
-                <span id="split-arrow" style="font-size:0.75rem; color:var(--text-muted);">▼</span>
-              </div>
-
+              <div class="split-header" id="split-header"><span style="font-size:0.78rem; font-weight:700;" id="split-toggle-text">+ Split Between 2 Envelopes</span><span id="split-arrow" style="font-size:0.75rem; color:var(--text-muted);">▼</span></div>
               <div id="split-fields" style="display:none; margin-top:12px;">
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:8px;">
-                  <div>
-                    <label style="font-size:0.68rem; color:var(--text-muted); text-transform:uppercase;">Envelope 1</label>
-                    <select id="split-env-1">
-                      <option value="Groceries">Groceries</option>
-                      <option value="Food">Food (Dining Out)</option>
-                      <option value="Car">Car</option>
-                      <option value="Entertainment">Entertainment</option>
-                      <option value="Beauty/Clothes">Beauty/Clothes</option>
-                      <option value="House">House</option>
-                      <option value="Miscellaneous">Miscellaneous</option>
-                      <option value="Teaching">Teaching</option>
-                      <option value="School">School</option>
-                      <option value="Travel">Travel</option>
-                      <option value="Body/Health">Body/Health</option>
-                      <option value="Christmas/Gifts">Christmas/Gifts</option>
-                      <option value="Rent">Rent</option>
-                      <option value="Streaming/Subscriptions">Streaming/Subscriptions</option>
-                      <option value="Phones">Phones</option>
-                      <option value="Insurance">Insurance</option>
-                      <option value="Utilities">Utilities</option>
-                      <option value="Interest Charge">Interest Charge</option>
-                      <option value="Cash">Cash</option>
-                      <option value="USAA Debt Loan">USAA Debt Loan</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label style="font-size:0.68rem; color:var(--text-muted); text-transform:uppercase;">Amount 1 ($)</label>
-                    <input type="number" step="0.01" id="split-amt-1" placeholder="50.00" oninput="updateTotalFromSplit()">
-                  </div>
+                <div class="chip-scroll" id="split-presets-row" style="margin-bottom:8px;"></div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+                  <div><label style="font-size:0.68rem; color:var(--text-muted); text-transform:uppercase;">Envelope 1</label><select id="split-env-1"></select></div>
+                  <div><label style="font-size:0.68rem; color:var(--text-muted); text-transform:uppercase;">Amount 1 ($)</label><input type="number" step="0.01" id="split-amt-1" placeholder="0.00" /></div>
                 </div>
-
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
-                  <div>
-                    <label style="font-size:0.68rem; color:var(--text-muted); text-transform:uppercase;">Envelope 2</label>
-                    <select id="split-env-2">
-                      <option value="House">House</option>
-                      <option value="Groceries">Groceries</option>
-                      <option value="Food">Food (Dining Out)</option>
-                      <option value="Car">Car</option>
-                      <option value="Entertainment">Entertainment</option>
-                      <option value="Beauty/Clothes">Beauty/Clothes</option>
-                      <option value="Miscellaneous">Miscellaneous</option>
-                      <option value="Teaching">Teaching</option>
-                      <option value="School">School</option>
-                      <option value="Travel">Travel</option>
-                      <option value="Body/Health">Body/Health</option>
-                      <option value="Christmas/Gifts">Christmas/Gifts</option>
-                      <option value="Rent">Rent</option>
-                      <option value="Streaming/Subscriptions">Streaming/Subscriptions</option>
-                      <option value="Phones">Phones</option>
-                      <option value="Insurance">Insurance</option>
-                      <option value="Utilities">Utilities</option>
-                      <option value="Interest Charge">Interest Charge</option>
-                      <option value="Cash">Cash</option>
-                      <option value="USAA Debt Loan">USAA Debt Loan</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label style="font-size:0.68rem; color:var(--text-muted); text-transform:uppercase;">Amount 2 ($)</label>
-                    <input type="number" step="0.01" id="split-amt-2" placeholder="30.00" oninput="updateTotalFromSplit()">
-                  </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+                  <div><label style="font-size:0.68rem; color:var(--text-muted); text-transform:uppercase;">Envelope 2</label><select id="split-env-2"></select></div>
+                  <div><label style="font-size:0.68rem; color:var(--text-muted); text-transform:uppercase;">Amount 2 ($)</label><input type="number" step="0.01" id="split-amt-2" placeholder="0.00" /></div>
                 </div>
+                <button type="button" class="link-btn" id="btn-save-split-preset">Save as Split Preset</button>
               </div>
             </div>
 
             <div class="form-group">
-              <label>Total Amount ($)</label>
-              <input type="number" step="0.01" id="tx-amount" placeholder="e.g. 45.20" required>
-            </div>
-
-            <div class="form-group">
-              <label>Notes (Optional)</label>
-              <input type="text" id="tx-notes" placeholder="e.g. Weekly stock up, fuel">
-            </div>
-
-            <label class="pending-form-row" for="tx-pending">
-              <div>
-                <span>Pending / Uncleared</span>
-                <small>Checked by default — uncheck in History once it clears your bank</small>
+              <label for="tx-amount">Total Amount ($)</label>
+              <input type="number" step="0.01" id="tx-amount" placeholder="0.00" required />
+              <div class="amt-quick-row">
+                <button type="button" class="amt-chip" data-amt-add="5">+$5</button>
+                <button type="button" class="amt-chip" data-amt-add="10">+$10</button>
+                <button type="button" class="amt-chip" data-amt-add="20">+$20</button>
+                <button type="button" class="amt-chip" data-amt-add="50">+$50</button>
+                <button type="button" class="amt-chip" data-amt-add="CLEAR">Clear</button>
               </div>
-              <input type="checkbox" id="tx-pending" checked>
-            </label>
-
+            </div>
+            <div class="form-group"><label for="tx-notes">Notes (Optional)</label><input type="text" id="tx-notes" placeholder="Optional note" /></div>
+            <label class="pending-form-row" for="tx-pending"><div><span>Pending / Uncleared</span><small>Uncheck in History once it clears your bank</small></div><input type="checkbox" id="tx-pending" checked /></label>
             <button type="submit" class="btn" id="btn-save">Log Expense to Google Sheet</button>
           </form>
         </div>
 
-        <!-- 2. INCOME FORM -->
-        <div id="income-mode-section" style="display: none;">
+        <div id="income-mode-section" style="display:none;">
           <label style="font-size:0.7rem; color:var(--text-muted); margin-bottom:6px; display:block; font-weight:700; text-transform:uppercase;">Quick Income Presets:</label>
           <div class="chip-scroll">
-            <div class="chip" onclick="setIncomePreset('Interest Paid', 'USAA Savings', 'Monthly account interest')">Savings Interest</div>
-            <div class="chip" onclick="setIncomePreset('Interest Paid', 'USAA Checking', 'Checking account interest')">Checking Interest</div>
-            <div class="chip" onclick="setIncomePreset('Venmo / Zelle', 'USAA Checking', 'Money received')">Venmo / Zelle</div>
-            <div class="chip" onclick="setIncomePreset('Cash Back / Rebate', 'Chase', 'Statement credit / reward')">Card Cash Back</div>
-            <div class="chip" onclick="setIncomePreset('Tax / Refund', 'USAA Checking', 'External refund')">Refund / Rebate</div>
+            <div class="chip" data-income-preset="Interest Paid" data-income-note="Monthly account interest">Interest</div>
+            <div class="chip" data-income-preset="Cash Back / Rebate" data-income-note="Statement credit / reward">Cash Back</div>
+            <div class="chip" data-income-preset="Refund / Reimbursement" data-income-note="External refund">Refund</div>
+            <div class="chip" data-income-preset="Transfer Received" data-income-note="Peer payment">Peer Pay</div>
           </div>
-
-          <form id="income-form" onsubmit="submitIncome(event)">
-            <div class="form-group">
-              <label>Deposit Date (Future dates stage in Next Rotation)</label>
-              <input type="date" id="inc-date" required>
-            </div>
-
-            <div class="form-group">
-              <label>Source / Payee (Where Money Came From)</label>
-              <input type="text" id="inc-payee" placeholder="e.g. USAA Interest, Venmo from friend, Refund" required>
-            </div>
-
-            <div class="form-group">
-              <label>Deposit Into Account</label>
-              <select id="inc-account">
-                <option value="USAA Checking">USAA Checking</option>
-                <option value="USAA Savings">USAA Savings</option>
-                <option value="Chase">Chase</option>
-                <option value="USAA Credit Card">USAA Credit Card</option>
-                <option value="American Express">American Express</option>
-                <option value="Discover">Discover</option>
-                <option value="Vantage West Credit Card">Vantage West Credit Card</option>
-                <option value="Vantage West Credit Union">Vantage West Credit Union</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label>Amount Received ($)</label>
-              <input type="number" step="0.01" id="inc-amount" placeholder="e.g. 25.00" required>
-            </div>
-
-            <div class="form-group">
-              <label>Notes (Optional)</label>
-              <input type="text" id="inc-notes" placeholder="e.g. Monthly interest dividend, reimbursement">
-            </div>
-
-            <label class="pending-form-row" for="inc-pending">
-              <div>
-                <span>Pending / Uncleared</span>
-                <small>Checked by default — uncheck once deposit posts</small>
-              </div>
-              <input type="checkbox" id="inc-pending" checked>
-            </label>
-
+          <form id="income-form">
+            <div class="form-group"><label for="inc-date">Deposit Date</label><input type="date" id="inc-date" required /></div>
+            <div class="form-group"><label for="inc-payee">Source / Payee</label><input type="text" id="inc-payee" placeholder="Source of funds" required /></div>
+            <div class="form-group"><label for="inc-account">Deposit Into Account</label><select id="inc-account"></select></div>
+            <div class="form-group"><label for="inc-amount">Amount Received ($)</label><input type="number" step="0.01" id="inc-amount" placeholder="0.00" required /></div>
+            <div class="form-group"><label for="inc-notes">Notes (Optional)</label><input type="text" id="inc-notes" placeholder="Optional note" /></div>
+            <label class="pending-form-row" for="inc-pending"><div><span>Pending / Uncleared</span><small>Uncheck once deposit posts</small></div><input type="checkbox" id="inc-pending" checked /></label>
             <button type="submit" class="btn income-btn" id="btn-income-save">Log Money In (+)</button>
           </form>
         </div>
 
-        <!-- 3. TRANSFER FORM -->
-        <div id="transfer-mode-section" style="display: none;">
+        <div id="transfer-mode-section" style="display:none;">
           <label style="font-size:0.7rem; color:var(--text-muted); margin-bottom:6px; display:block; font-weight:700; text-transform:uppercase;">Quick Presets:</label>
-          <div class="chip-scroll">
-            <div class="chip" onclick="setTransferPreset('USAA Checking', 'Chase')">Pay Chase</div>
-            <div class="chip" onclick="setTransferPreset('USAA Checking', 'USAA Credit Card')">Pay USAA CC</div>
-            <div class="chip" onclick="setTransferPreset('USAA Checking', 'American Express')">Pay AMEX</div>
-            <div class="chip" onclick="setTransferPreset('USAA Checking', 'Vantage West Credit Card')">Pay VWCU</div>
-            <div class="chip" onclick="setTransferPreset('USAA Checking', 'Discover')">Pay Discover</div>
-            <div class="chip" onclick="setTransferPreset('USAA Checking', 'USAA Savings')">Move to Savings</div>
-            <div class="chip" onclick="setTransferPreset('USAA Savings', 'USAA Checking')">Pull from Savings</div>
-          </div>
-
-          <form id="transfer-form" onsubmit="submitTransfer(event)">
-            <div class="form-group">
-              <label>Transfer Date (Future dates stage in Next Rotation)</label>
-              <input type="date" id="tr-date" required>
-            </div>
-
-            <div class="form-group">
-              <label>From Account (Money Leaves)</label>
-              <select id="tr-from">
-                <option value="USAA Checking">USAA Checking</option>
-                <option value="USAA Savings">USAA Savings</option>
-                <option value="Chase">Chase</option>
-                <option value="USAA Credit Card">USAA Credit Card</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label>To Account (Receives Payment / Deposit)</label>
-              <select id="tr-to">
-                <option value="Chase">Chase</option>
-                <option value="USAA Credit Card">USAA Credit Card</option>
-                <option value="American Express">American Express</option>
-                <option value="Vantage West Credit Card">Vantage West Credit Card</option>
-                <option value="Discover">Discover</option>
-                <option value="USAA Savings">USAA Savings</option>
-                <option value="USAA Checking">USAA Checking</option>
-                <option value="USAA Debt Loan">USAA Debt Loan</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label>Transfer Amount ($)</label>
-              <input type="number" step="0.01" id="tr-amount" placeholder="e.g. 1200.00" required>
-            </div>
-
-            <div class="form-group">
-              <label>Notes (Optional)</label>
-              <input type="text" id="tr-notes" placeholder="e.g. Mid-month card payment">
-            </div>
-
-            <label class="pending-form-row" for="tr-pending">
-              <div>
-                <span>Pending / Uncleared</span>
-                <small>Checked by default — uncheck once payment settles</small>
-              </div>
-              <input type="checkbox" id="tr-pending" checked>
-            </label>
-
+          <div class="chip-scroll" id="transfer-chips"></div>
+          <form id="transfer-form">
+            <div class="form-group"><label for="tr-date">Transfer Date</label><input type="date" id="tr-date" required /></div>
+            <div class="form-group"><label for="tr-from">From Account</label><select id="tr-from"></select></div>
+            <div class="form-group"><label for="tr-to">To Account</label><select id="tr-to"></select></div>
+            <div class="form-group"><label for="tr-amount">Transfer Amount ($)</label><input type="number" step="0.01" id="tr-amount" placeholder="0.00" required /></div>
+            <div class="form-group"><label for="tr-notes">Notes (Optional)</label><input type="text" id="tr-notes" placeholder="Optional note" /></div>
+            <label class="pending-form-row" for="tr-pending"><div><span>Pending / Uncleared</span><small>Uncheck once payment settles</small></div><input type="checkbox" id="tr-pending" checked /></label>
             <button type="submit" class="btn" id="btn-transfer-save">Execute 2-Sided Transfer</button>
           </form>
         </div>
@@ -1703,1943 +424,33 @@
   </div>
 
   <!-- Floating Pill Bottom Navigation Dock -->
-  <div class="nav-dock">
-    <button class="nav-item active" id="nav-dashboard" onclick="switchNav('dashboard', this)">
+  <nav class="nav-dock" aria-label="Primary navigation">
+    <button type="button" class="nav-item active" id="nav-dashboard" data-view="dashboard">
       <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>
       Envelopes
     </button>
-    <button class="nav-item" id="nav-transactions" onclick="switchNav('transactions', this)">
+    <button type="button" class="nav-item" id="nav-transactions" data-view="transactions">
       <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" /></svg>
       History
     </button>
-    <button class="nav-item" id="nav-accounts" onclick="switchNav('accounts', this)">
+    <button type="button" class="nav-item" id="nav-accounts" data-view="accounts">
       <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" /></svg>
       Accounts
     </button>
-    <button class="nav-item" id="nav-bills" onclick="switchNav('bills', this)">
+    <button type="button" class="nav-item" id="nav-bills" data-view="bills">
       <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
       Bills
     </button>
-    <button class="nav-item" id="nav-trends" onclick="switchNav('trends', this)">
+    <button type="button" class="nav-item" id="nav-trends" data-view="trends">
       <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" /></svg>
       Trends
     </button>
-    <button class="nav-item" id="nav-log" onclick="switchNav('log', this)">
+    <button type="button" class="nav-item" id="nav-log" data-view="log">
       <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 4v16m8-8H4" /></svg>
       Log Spend
     </button>
-  </div>
+  </nav>
 
-  <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwcji2U6WNFANj6miEgsuG4bGHZf8xJb2LctDtMVE6qMlls1D-iURCJhmZfbu6z_v_s/exec";
-    const CACHE_KEY = "aegis_snapshot_v4";
-    const LIFESTYLE = ["Groceries", "Food", "Car", "Entertainment", "Beauty/Clothes", "House", "Miscellaneous"];
-
-    const ENVELOPE_TONES = [
-      { cls: "env-tone-sage", bar: "#6b9e78" },
-      { cls: "env-tone-coral", bar: "#d99172" },
-      { cls: "env-tone-slate", bar: "#5b82a8" },
-      { cls: "env-tone-rose", bar: "#c96f7b" },
-      { cls: "env-tone-teal", bar: "#579692" },
-      { cls: "env-tone-amber", bar: "#c9974c" }
-    ];
-
-    const PAYCHECK_SCHEDULE = [
-      { day: 1,  payee: "Air Force Pay", envelope: "Income", account: "USAA Checking", amount: 4437.00, isIncome: true },
-      { day: 15, payee: "Air Force Pay", envelope: "Income", account: "USAA Checking", amount: 2437.00, isIncome: true },
-      { day: 20, payee: "Warrensburg Pay", envelope: "Income", account: "USAA Checking", amount: 2939.00, isIncome: true }
-    ];
-
-    const FALLBACK_BILLS = [
-      { day: 1,  payee: "Rent + HOA", envelope: "Rent", account: "USAA Checking", section: "USAA Checking", amount: 1577.49, auto: true, paid: false },
-      { day: 1,  payee: "USAA Debt Loan", envelope: "USAA Debt Loan", account: "USAA Checking", section: "USAA Checking", amount: 835.19, auto: true, paid: false },
-      { day: 15, payee: "USAA Insurances", envelope: "Insurance", account: "USAA Checking", section: "USAA Checking", amount: 183.91, auto: true, paid: false },
-      { day: 19, payee: "AMEX Payment", envelope: "Transfer", account: "USAA Checking", section: "USAA Checking", amount: 1042.00, auto: true, paid: false },
-      { day: 3,  payee: "Apple TV", envelope: "Streaming/Subscriptions", account: "Chase", section: "Chase", amount: 14.99, auto: true, paid: false },
-      { day: 5,  payee: "Nintendo Online", envelope: "Streaming/Subscriptions", account: "Chase", section: "Chase", amount: 3.99, auto: true, paid: false },
-      { day: 6,  payee: "Evergy", envelope: "Utilities", account: "Chase", section: "Chase", amount: 143.26, auto: false, paid: false },
-      { day: 7,  payee: "Canva Pro", envelope: "Streaming/Subscriptions", account: "Chase", section: "Chase", amount: 15.00, auto: true, paid: false },
-      { day: 11, payee: "SiriusXM", envelope: "Streaming/Subscriptions", account: "Chase", section: "Chase", amount: 11.99, auto: true, paid: false },
-      { day: 13, payee: "Disney+", envelope: "Streaming/Subscriptions", account: "Chase", section: "Chase", amount: 21.49, auto: true, paid: false },
-      { day: 13, payee: "NY Times", envelope: "Streaming/Subscriptions", account: "Chase", section: "Chase", amount: 4.00, auto: true, paid: false },
-      { day: 16, payee: "Max", envelope: "Streaming/Subscriptions", account: "Chase", section: "Chase", amount: 19.65, auto: true, paid: false },
-      { day: 18, payee: "Chase Interest", envelope: "Interest Charge", account: "Chase", section: "Chase", amount: 387.00, auto: true, paid: false },
-      { day: 20, payee: "La Roche (Day/Night Cream)", envelope: "Beauty/Clothes", account: "Chase", section: "Chase", amount: 68.82, auto: true, paid: false },
-      { day: 30, payee: "American Water", envelope: "Utilities", account: "Chase", section: "Chase", amount: 72.31, auto: false, paid: false },
-      { day: 1,  payee: "Warrensburg Sewer", envelope: "Utilities", account: "USAA Credit Card", section: "USAA Credit Card", amount: 99.81, auto: false, paid: false },
-      { day: 4,  payee: "Amazon Prime", envelope: "Streaming/Subscriptions", account: "USAA Credit Card", section: "USAA Credit Card", amount: 8.19, auto: true, paid: false },
-      { day: 4,  payee: "OrderlyMeds", envelope: "Body/Health", account: "USAA Credit Card", section: "USAA Credit Card", amount: 149.00, auto: false, paid: false },
-      { day: 6,  payee: "Storage Unit", envelope: "House", account: "USAA Credit Card", section: "USAA Credit Card", amount: 108.00, auto: true, paid: false },
-      { day: 6,  payee: "USAA Interest", envelope: "Interest Charge", account: "USAA Credit Card", section: "USAA Credit Card", amount: 51.42, auto: true, paid: false },
-      { day: 15, payee: "Peacock", envelope: "Streaming/Subscriptions", account: "USAA Credit Card", section: "USAA Credit Card", amount: 26.99, auto: true, paid: false },
-      { day: 22, payee: "Netflix", envelope: "Streaming/Subscriptions", account: "USAA Credit Card", section: "USAA Credit Card", amount: 26.99, auto: true, paid: false },
-      { day: 28, payee: "Google Fi", envelope: "Phones", account: "USAA Credit Card", section: "USAA Credit Card", amount: 118.89, auto: true, paid: false },
-      { day: 28, payee: "Spotify (Discover)", envelope: "Streaming/Subscriptions", account: "Discover", section: "Other Accounts", amount: 18.99, auto: true, paid: false },
-      { day: 25, payee: "AMEX Interest (AMEX)", envelope: "Interest Charge", account: "American Express", section: "Other Accounts", amount: 264.25, auto: true, paid: false },
-      { day: 30, payee: "VWCU Interest", envelope: "Interest Charge", account: "Vantage West Credit Card", section: "Other Accounts", amount: 58.64, auto: true, paid: false }
-    ];
-
-    const ANNUAL_SUBS = [
-      { month: 3,  day: 31, payee: "Nintendo Family Annual", cost: 19.99 },
-      { month: 7,  day: 1,  payee: "Costco Membership", cost: 65.00 },
-      { month: 7,  day: 10, payee: "Walmart+ Annual", cost: 98.00 },
-      { month: 7,  day: 18, payee: "Paramount+ Annual", cost: 64.99 },
-      { month: 9,  day: 21, payee: "Google Nest Aware", cost: 100.00 },
-      { month: 10, day: 16, payee: "Goodbudget Annual", cost: 60.00 },
-      { month: 12, day: 1,  payee: "Grammarly Annual", cost: 144.00 }
-    ];
-
-    const ENVELOPE_ACCOUNT_ROUTING = {
-      "Food": "Chase",
-      "Car": "Chase",
-      "Entertainment": "Chase",
-      "Teaching": "Chase",
-      "School": "Chase",
-      "Groceries": "USAA Credit Card",
-      "House": "USAA Credit Card",
-      "Beauty/Clothes": "USAA Credit Card",
-      "Miscellaneous": "USAA Credit Card",
-      "Body/Health": "USAA Credit Card",
-      "Phones": "USAA Credit Card",
-      "Rent": "USAA Checking",
-      "USAA Debt Loan": "USAA Checking",
-      "Insurance": "USAA Checking",
-      "Cash": "USAA Checking",
-      "Travel": "Chase",
-      "Christmas/Gifts": "Chase",
-      "Streaming/Subscriptions": "Chase",
-      "Utilities": "Chase",
-      "Interest Charge": "Chase"
-    };
-
-    let rawEnvelopes = [];
-    let rawAccounts = [];
-    let rawPaychecks = [...PAYCHECK_SCHEDULE];
-    let rawBills = [...FALLBACK_BILLS];
-    let rawFutureTransactions = [];
-    let rawDebtSummary = null;
-    let rawTransactions = [];
-    let hasMoreHistory = false;
-    let oldestLoadedDate = "";
-    let isLoadingChunk = false;
-
-    let payeeDictionary = [];
-    let isSplitMode = false;
-    let confirmResolveFn = null;
-    let editingTxTarget = null;
-    let trendsChartInstance = null;
-
-    let activeView = "dashboard";
-    const dirtyTabs = {
-      dashboard: true,
-      transactions: true,
-      accounts: true,
-      bills: true,
-      trends: true,
-      log: true
-    };
-
-    function markAllTabsDirty() {
-      dirtyTabs.dashboard = true;
-      dirtyTabs.transactions = true;
-      dirtyTabs.accounts = true;
-      dirtyTabs.bills = true;
-      dirtyTabs.trends = true;
-      dirtyTabs.log = true;
-    }
-
-    function renderActiveViewIfDirty() {
-      if (!dirtyTabs[activeView]) return;
-      if (activeView === "dashboard") {
-        renderUpcomingTiles();
-        renderDashboard();
-      } else if (activeView === "transactions") {
-        applyTxFilters();
-      } else if (activeView === "accounts") {
-        renderAccounts();
-      } else if (activeView === "bills") {
-        renderBillsChecklist();
-      } else if (activeView === "trends") {
-        fetchAndRenderTrends();
-      } else if (activeView === "log") {
-        renderDynamicChips();
-      }
-      dirtyTabs[activeView] = false;
-    }
-
-    function applyPayloadToState(data) {
-      if (!data) return;
-      rawEnvelopes = data.envelopes || [];
-      rawAccounts = data.accounts || [];
-      if (data.paychecks && data.paychecks.length > 0) rawPaychecks = data.paychecks;
-      if (data.bills && data.bills.length > 0) rawBills = data.bills;
-      rawFutureTransactions = data.futureTransactions || [];
-      rawDebtSummary = data.debtSummary || null;
-      rawTransactions = data.transactions || [];
-      hasMoreHistory = Boolean(data.hasMore);
-      oldestLoadedDate = data.oldestLoadedDate || "";
-
-      buildPayeeDictionary();
-      markAllTabsDirty();
-      renderActiveViewIfDirty();
-    }
-
-    function saveLocalSnapshot() {
-      try {
-        const snap = {
-          envelopes: rawEnvelopes,
-          accounts: rawAccounts,
-          paychecks: rawPaychecks,
-          bills: rawBills,
-          futureTransactions: rawFutureTransactions,
-          debtSummary: rawDebtSummary,
-          transactions: rawTransactions.slice(0, 350),
-          hasMore: hasMoreHistory,
-          oldestLoadedDate: oldestLoadedDate,
-          savedAt: Date.now()
-        };
-        localStorage.setItem(CACHE_KEY, JSON.stringify(snap));
-      } catch (e) {}
-    }
-
-    function loadLocalSnapshot() {
-      try {
-        const raw = localStorage.getItem(CACHE_KEY);
-        if (!raw) return false;
-        const snap = JSON.parse(raw);
-        if (!snap || !snap.envelopes) return false;
-        applyPayloadToState(snap);
-        return true;
-      } catch (e) {
-        return false;
-      }
-    }
-
-    async function loadStaticGitHubSnapshot() {
-      try {
-        const res = await fetch(`./snapshot.json?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) return false;
-        const snap = await res.json();
-        if (!snap || !snap.envelopes) return false;
-        applyPayloadToState(snap);
-        saveLocalSnapshot();
-        return true;
-      } catch (e) {
-        return false;
-      }
-    }
-
-    function toIsoDate(d) {
-      const yyyy = d.getFullYear();
-      const mm = String(d.getMonth() + 1).padStart(2, '0');
-      const dd = String(d.getDate()).padStart(2, '0');
-      return `${yyyy}-${mm}-${dd}`;
-    }
-
-    function isLiabilityAccount(acctObj) {
-      if (!acctObj) return false;
-      const t = (acctObj.type || "").toLowerCase();
-      const n = (acctObj.name || "").toLowerCase();
-      return (
-        t.includes("credit") ||
-        t.includes("loan") ||
-        /\bcc\b/.test(t) ||
-        n.includes("credit") ||
-        n.includes("loan") ||
-        n === "chase" ||
-        n === "discover" ||
-        n.includes("american express")
-      );
-    }
-
-    function formatSignedCurrency(val, isCreditOrLoan) {
-      const num = parseFloat(val) || 0;
-      const showNeg = isCreditOrLoan ? (num > 0) : (num < 0);
-      return `${showNeg ? '-' : ''}$${Math.abs(num).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
-    }
-
-    async function loadMoreHistoryChunk() {
-      if (isLoadingChunk || !hasMoreHistory) return;
-      isLoadingChunk = true;
-
-      const btn = document.getElementById('btn-load-more-months');
-      if (btn) {
-        btn.disabled = true;
-        btn.innerText = "Loading 3 more months...";
-      }
-
-      try {
-        const beforeParam = oldestLoadedDate || toIsoDate(new Date());
-        const url = `${SCRIPT_URL}?mode=chunk&before=${encodeURIComponent(beforeParam)}&months=3`;
-        const res = await fetch(url);
-        const data = await res.json();
-
-        const incoming = data.transactions || [];
-        const existingRowNums = new Set(rawTransactions.map(t => t.rowNum));
-        incoming.forEach(t => {
-          if (!existingRowNums.has(t.rowNum)) rawTransactions.push(t);
-        });
-
-        rawTransactions.sort((a, b) => a.rowNum - b.rowNum);
-        hasMoreHistory = Boolean(data.hasMore);
-        if (data.oldestLoadedDate && data.oldestLoadedDate < oldestLoadedDate) {
-          oldestLoadedDate = data.oldestLoadedDate;
-        }
-
-        buildPayeeDictionary();
-        dirtyTabs.log = true;
-        applyTxFilters();
-        showToast(incoming.length > 0 ? `✓ Loaded ${incoming.length} older transactions` : "Reached earliest records");
-      } catch (err) {
-        showToast("Could not load older chunk");
-      } finally {
-        isLoadingChunk = false;
-        if (btn) {
-          btn.disabled = false;
-          btn.innerText = "Show 3 More Months";
-        }
-      }
-    }
-
-    async function loadFullArchive() {
-      if (isLoadingChunk) return;
-      isLoadingChunk = true;
-
-      const archiveBtn = document.getElementById('btn-load-full-archive');
-      const moreBtn = document.getElementById('btn-load-more-months');
-      if (archiveBtn) archiveBtn.innerText = "Loading all years (2021–Present)...";
-      if (moreBtn) moreBtn.disabled = true;
-
-      try {
-        const res = await fetch(`${SCRIPT_URL}?mode=archive`);
-        const data = await res.json();
-        rawTransactions = data.transactions || [];
-        hasMoreHistory = false;
-        if (data.oldestLoadedDate) oldestLoadedDate = data.oldestLoadedDate;
-
-        buildPayeeDictionary();
-        dirtyTabs.log = true;
-        applyTxFilters();
-        showToast(`✓ Loaded full archive (${rawTransactions.length} rows)`);
-      } catch (err) {
-        showToast("Error loading full archive");
-      } finally {
-        isLoadingChunk = false;
-        if (archiveBtn) archiveBtn.innerText = "Search All Years (2021–Present)";
-        if (moreBtn) moreBtn.disabled = false;
-      }
-    }
-
-    function getNextRotationEvents() {
-      const now = new Date();
-      const todayZero = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const nextMonthMaxDay = new Date(now.getFullYear(), now.getMonth() + 2, 0).getDate();
-      const horizonDate = new Date(now.getFullYear(), now.getMonth() + 1, Math.min(now.getDate(), nextMonthMaxDay));
-
-      const currentYear = now.getFullYear();
-      const currentMonth = now.getMonth();
-      const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-      const postedThisMonth = {};
-      rawTransactions.forEach(t => {
-        if (!t.date) return;
-        const parts = t.date.split('-');
-        if (parts.length === 3 && parseInt(parts[0], 10) === currentYear && (parseInt(parts[1], 10) - 1) === currentMonth) {
-          postedThisMonth[(t.payee || "").toLowerCase().trim()] = true;
-        }
-      });
-
-      const combinedEvents = [
-        ...rawPaychecks.map(p => ({
-          day: p.day,
-          payee: p.payee,
-          envelope: p.envelope || "Income",
-          account: p.account,
-          amount: Math.abs(parseFloat(p.amount) || 0),
-          isIncome: true,
-          paidThisMonth: false
-        }))
-      ];
-
-      const loanAcct = rawAccounts.find(a => a.name && a.name.toLowerCase() === "usaa debt loan");
-      const loanBal = loanAcct ? Math.max(0, parseFloat(loanAcct.balance) || 0) : 31753.57;
-      const loanApr = (rawDebtSummary && rawDebtSummary.loanApr) ? rawDebtSummary.loanApr : 0.1793;
-      const estLoanInterest = Math.round((loanBal * (loanApr / 365) * 30) * 100) / 100;
-
-      rawBills.forEach(b => {
-        const cleanPayee = b.payee.replace(/\([^)]*\)/g, "").trim();
-        const amt = Math.abs(parseFloat(b.amount) || 0);
-        const lowerPayee = cleanPayee.toLowerCase();
-
-        if (lowerPayee === "usaa debt loan") {
-          const estPrincipal = Math.max(0, Math.round((amt - estLoanInterest) * 100) / 100);
-          combinedEvents.push({
-            day: b.day,
-            payee: "USAA Debt Loan",
-            envelope: "USAA Debt Loan",
-            account: "USAA Checking",
-            amount: -amt,
-            isIncome: false,
-            paidThisMonth: b.paid
-          });
-          combinedEvents.push({
-            day: b.day,
-            payee: "USAA Debt Loan Principal",
-            envelope: "Transfer",
-            account: "USAA Debt Loan",
-            amount: estPrincipal,
-            isIncome: true,
-            paidThisMonth: b.paid
-          });
-          return;
-        }
-
-        combinedEvents.push({
-          day: b.day,
-          payee: cleanPayee,
-          envelope: b.envelope || "Utilities",
-          account: b.account,
-          amount: -amt,
-          isIncome: false,
-          paidThisMonth: b.paid
-        });
-
-        if (lowerPayee.includes("amex payment")) {
-          combinedEvents.push({
-            day: b.day,
-            payee: "AMEX Payment Credit",
-            envelope: "Transfer",
-            account: "American Express",
-            amount: amt,
-            isIncome: true,
-            paidThisMonth: b.paid
-          });
-        }
-      });
-
-      const candidates = [];
-      const seenRotationKeys = {};
-
-      for (let mOffset = 0; mOffset <= 1; mOffset++) {
-        const targetDateObj = new Date(currentYear, currentMonth + mOffset, 1);
-        const yr = targetDateObj.getFullYear();
-        const mo = targetDateObj.getMonth();
-        const maxDay = new Date(yr, mo + 1, 0).getDate();
-
-        combinedEvents.forEach(ev => {
-          const clampedDay = Math.min(ev.day, maxDay);
-          const evDate = new Date(yr, mo, clampedDay);
-          if (evDate < todayZero || evDate > horizonDate) return;
-
-          if (mOffset === 0 && clampedDay <= now.getDate()) {
-            const pLower = ev.payee.toLowerCase();
-            if (ev.paidThisMonth || postedThisMonth[pLower] || (pLower.includes("air force") && postedThisMonth["air force mid-month"])) {
-              return;
-            }
-          }
-
-          const rotKey = `${ev.payee.toLowerCase()}|${ev.account.toLowerCase()}|${ev.day}`;
-          if (seenRotationKeys[rotKey]) return;
-          seenRotationKeys[rotKey] = true;
-
-          const diffDays = Math.round((evDate - todayZero) / (1000 * 60 * 60 * 24));
-          candidates.push({
-            dateObj: evDate,
-            date: toIsoDate(evDate),
-            dateLabel: `${monthNames[mo]} ${clampedDay}`,
-            countdown: diffDays === 0 ? "Today" : (diffDays === 1 ? "Tomorrow" : `In ${diffDays}d`),
-            payee: ev.payee,
-            envelope: ev.envelope,
-            account: ev.account,
-            amount: ev.amount,
-            isIncome: ev.isIncome,
-            isScheduled: true,
-            isManualFuture: false
-          });
-        });
-      }
-
-      rawFutureTransactions.forEach(ft => {
-        if (!ft.date) return;
-        const parts = ft.date.split('-');
-        if (parts.length !== 3) return;
-        const fDate = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
-        if (isNaN(fDate.getTime())) return;
-        const diffDays = Math.round((fDate - todayZero) / (1000 * 60 * 60 * 24));
-        const amt = parseFloat(ft.amount) || 0;
-
-        candidates.push({
-          futureRowNum: ft.futureRowNum,
-          dateObj: fDate,
-          date: ft.date,
-          dateLabel: `${monthNames[fDate.getMonth()]} ${fDate.getDate()}`,
-          countdown: diffDays <= 0 ? "Today" : (diffDays === 1 ? "Tomorrow" : `In ${diffDays}d`),
-          payee: ft.payee,
-          envelope: ft.envelope,
-          account: ft.account,
-          amount: amt,
-          isIncome: amt > 0,
-          isScheduled: true,
-          isManualFuture: true
-        });
-
-        if (ft.transferTo) {
-          candidates.push({
-            futureRowNum: ft.futureRowNum,
-            dateObj: fDate,
-            date: ft.date,
-            dateLabel: `${monthNames[fDate.getMonth()]} ${fDate.getDate()}`,
-            countdown: diffDays <= 0 ? "Today" : (diffDays === 1 ? "Tomorrow" : `In ${diffDays}d`),
-            payee: `Transfer from ${ft.account}`,
-            envelope: "Transfer",
-            account: ft.transferTo,
-            amount: Math.abs(amt),
-            isIncome: true,
-            isScheduled: true,
-            isManualFuture: true
-          });
-        }
-      });
-
-      candidates.sort((a, b) => {
-        if (a.dateObj.getTime() !== b.dateObj.getTime()) return a.dateObj - b.dateObj;
-        return (b.isIncome ? 1 : 0) - (a.isIncome ? 1 : 0);
-      });
-
-      return candidates;
-    }
-
-    async function deleteFutureTransaction(futureRowNum, payeeName) {
-      if (!confirm(`Cancel scheduled future entry "${payeeName}"?`)) return;
-      showToast(`Canceling ${payeeName}...`);
-      try {
-        await postPayload({ action: "deleteFuture", futureRowNum: futureRowNum, payee: payeeName });
-        rawFutureTransactions = rawFutureTransactions.filter(f => f.futureRowNum !== futureRowNum);
-        saveLocalSnapshot();
-        markAllTabsDirty();
-        applyTxFilters();
-        showToast(`✓ Canceled ${payeeName}`);
-        setTimeout(fetchSheetData, 2800);
-      } catch (err) {
-        alert("Error canceling future entry: " + err);
-      }
-    }
-
-    async function toggleTxPending(rowNum, isNowPending) {
-      const tx = rawTransactions.find(t => t.rowNum === rowNum);
-      if (!tx) {
-        showToast("Syncing ledger first...");
-        await fetchSheetData();
-        return;
-      }
-
-      tx.pending = Boolean(isNowPending);
-      saveLocalSnapshot();
-      applyTxFilters();
-      dirtyTabs.accounts = true;
-      showToast(tx.pending ? `Marked ${tx.payee} Pending` : `✓ Cleared ${tx.payee}`);
-
-      try {
-        await postPayload({ action: "togglePending", rowNum: tx.rowNum, payee: tx.payee, amount: tx.amount, pending: tx.pending });
-      } catch (err) {
-        alert("Error updating pending status: " + err);
-      }
-    }
-
-    function openEditTxModal(rowNum) {
-      const tx = rawTransactions.find(t => t.rowNum === rowNum);
-      if (!tx) {
-        showToast("Syncing ledger first...");
-        fetchSheetData();
-        return;
-      }
-      editingTxTarget = tx;
-      const amtVal = parseFloat(tx.amount) || 0;
-      document.getElementById('edit-modal-details').innerHTML = `
-        <div class="modal-match-row"><span style="color: var(--text-muted);">Payee:</span><span style="font-weight: 700;">${tx.payee}</span></div>
-        <div class="modal-match-row"><span style="color: var(--text-muted);">Date / Account:</span><span>${tx.date} • ${tx.account || 'N/A'}</span></div>
-      `;
-
-      const envSelect = document.getElementById('edit-new-envelope');
-      let matched = false;
-      for (let i = 0; i < envSelect.options.length; i++) {
-        if (envSelect.options[i].value.toLowerCase() === (tx.envelope || "").toLowerCase()) {
-          envSelect.selectedIndex = i;
-          matched = true;
-          break;
-        }
-      }
-      if (!matched && tx.envelope) {
-        const opt = document.createElement('option');
-        opt.value = tx.envelope;
-        opt.text = tx.envelope;
-        envSelect.add(opt);
-        envSelect.value = tx.envelope;
-      }
-
-      document.getElementById('edit-new-amount').value = Math.abs(amtVal).toFixed(2);
-      document.getElementById('edit-tx-modal').classList.add('open');
-    }
-
-    function closeEditTxModal() {
-      document.getElementById('edit-tx-modal').classList.remove('open');
-      editingTxTarget = null;
-    }
-
-    async function submitEditTx() {
-      if (!editingTxTarget) return;
-      const rawNew = parseFloat(document.getElementById('edit-new-amount').value);
-      const newEnvelope = document.getElementById('edit-new-envelope').value;
-      if (isNaN(rawNew) || rawNew <= 0) {
-        alert("Please enter a valid dollar amount greater than $0.00.");
-        return;
-      }
-
-      const oldAmt = parseFloat(editingTxTarget.amount) || 0;
-      const newSignedAmt = (oldAmt >= 0 ? 1 : -1) * Math.abs(rawNew);
-
-      const txCopy = { ...editingTxTarget };
-      closeEditTxModal();
-      showToast(`Updating ${txCopy.payee}...`);
-
-      try {
-        await postPayload({
-          action: "edit",
-          rowNum: txCopy.rowNum,
-          payee: txCopy.payee,
-          oldAmount: oldAmt,
-          newAmount: newSignedAmt,
-          newEnvelope: newEnvelope
-        });
-
-        const localItem = rawTransactions.find(t => t.rowNum === txCopy.rowNum);
-        if (localItem) {
-          localItem.amount = newSignedAmt;
-          localItem.envelope = newEnvelope;
-        }
-        saveLocalSnapshot();
-        markAllTabsDirty();
-        applyTxFilters();
-        showToast(`✓ Updated ${txCopy.payee}`);
-        setTimeout(fetchSheetData, 2800);
-      } catch (err) {
-        alert("Error updating transaction: " + err);
-      }
-    }
-
-    function initTrendsDates() {
-      const today = new Date();
-      const start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 180);
-      const startInput = document.getElementById('trends-start');
-      const endInput = document.getElementById('trends-end');
-      if (startInput && !startInput.value) startInput.value = toIsoDate(start);
-      if (endInput && !endInput.value) endInput.value = toIsoDate(today);
-    }
-
-    function setTrendsPreset(days, btnEl) {
-      document.querySelectorAll('.range-pill').forEach(p => p.classList.remove('active'));
-      if (btnEl) btnEl.classList.add('active');
-
-      const today = new Date();
-      const endStr = toIsoDate(today);
-      let startStr = endStr;
-
-      if (days === 'ALL') {
-        startStr = '2021-01-01';
-      } else {
-        const startObj = new Date(today.getFullYear(), today.getMonth(), today.getDate() - Number(days));
-        startStr = toIsoDate(startObj);
-      }
-
-      document.getElementById('trends-start').value = startStr;
-      document.getElementById('trends-end').value = endStr;
-      fetchAndRenderTrends();
-    }
-
-    function onCustomTrendDateChange() {
-      document.querySelectorAll('.range-pill').forEach(p => p.classList.remove('active'));
-      fetchAndRenderTrends();
-    }
-
-    async function fetchAndRenderTrends() {
-      const canvas = document.getElementById('trends-canvas');
-      if (!canvas || typeof Chart === 'undefined') return;
-
-      const focus = document.getElementById('trends-focus').value;
-      const startStr = document.getElementById('trends-start').value || '2021-01-01';
-      const endStr = document.getElementById('trends-end').value || toIsoDate(new Date());
-
-      document.getElementById('trends-grouping-tag').innerText = 'Calculating...';
-
-      try {
-        const url = `${SCRIPT_URL}?mode=trends&start=${encodeURIComponent(startStr)}&end=${encodeURIComponent(endStr)}&focus=${encodeURIComponent(focus)}`;
-        const res = await fetch(url);
-        const data = await res.json();
-        const series = data.series || [];
-        const useWeekly = Boolean(data.useWeekly);
-
-        document.getElementById('trends-grouping-tag').innerText = useWeekly ? 'Weekly Breakdown' : 'Monthly Breakdown';
-        drawTrendsChartFromSeries(series, useWeekly, focus);
-      } catch (err) {
-        document.getElementById('trends-grouping-tag').innerText = 'Offline (Local Data)';
-      }
-    }
-
-    function drawTrendsChartFromSeries(series, useWeekly, focus) {
-      const canvas = document.getElementById('trends-canvas');
-      if (!canvas || typeof Chart === 'undefined') return;
-
-      const monthShort = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-      function formatBucketLabel(key) {
-        if (!useWeekly) {
-          const parts = key.split('-');
-          return `${monthShort[parseInt(parts[1], 10) - 1]} '${parts[0].slice(2)}`;
-        }
-        const parts = key.split('-');
-        return `${monthShort[parseInt(parts[1], 10) - 1]} ${parseInt(parts[2], 10)}`;
-      }
-
-      const labels = series.map(s => formatBucketLabel(s.key));
-      const spendSeries = series.map(s => s.spend || 0);
-      const incomeSeries = series.map(s => s.income || 0);
-      const countBuckets = Math.max(1, series.length);
-
-      if (focus === 'OVERALL') {
-        const totalIn = incomeSeries.reduce((a, b) => a + b, 0);
-        const totalOut = spendSeries.reduce((a, b) => a + b, 0);
-        const net = totalIn - totalOut;
-        document.getElementById('trend-kpi-1-label').innerText = 'Total Money Out';
-        document.getElementById('trend-kpi-1-val').innerText = `$${totalOut.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
-        document.getElementById('trend-kpi-1-val').style.color = 'var(--accent)';
-        document.getElementById('trend-kpi-2-label').innerText = 'Total Money In';
-        document.getElementById('trend-kpi-2-val').innerText = `$${totalIn.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
-        document.getElementById('trend-kpi-2-val').style.color = 'var(--positive)';
-        document.getElementById('trend-kpi-3-label').innerText = 'Leftover Cash';
-        document.getElementById('trend-kpi-3-val').innerText = `${net < 0 ? '-' : '+'}$${Math.abs(net).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
-        document.getElementById('trend-kpi-3-val').style.color = net >= 0 ? 'var(--positive)' : 'var(--negative)';
-      } else if (focus === 'INCOME_ONLY') {
-        const totalIn = incomeSeries.reduce((a, b) => a + b, 0);
-        const peakIn = incomeSeries.length ? Math.max(...incomeSeries) : 0;
-        document.getElementById('trend-kpi-1-label').innerText = 'Total Money In';
-        document.getElementById('trend-kpi-1-val').innerText = `$${totalIn.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
-        document.getElementById('trend-kpi-1-val').style.color = 'var(--positive)';
-        document.getElementById('trend-kpi-2-label').innerText = useWeekly ? 'Weekly Avg' : 'Monthly Avg';
-        document.getElementById('trend-kpi-2-val').innerText = `$${(totalIn / countBuckets).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
-        document.getElementById('trend-kpi-2-val').style.color = 'var(--text)';
-        document.getElementById('trend-kpi-3-label').innerText = 'Peak Period';
-        document.getElementById('trend-kpi-3-val').innerText = `$${peakIn.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
-        document.getElementById('trend-kpi-3-val').style.color = 'var(--positive)';
-      } else {
-        const totalOut = spendSeries.reduce((a, b) => a + b, 0);
-        const peakOut = spendSeries.length ? Math.max(...spendSeries) : 0;
-        document.getElementById('trend-kpi-1-label').innerText = focus === 'SPEND_ONLY' ? 'Total Money Out' : `${focus} Total`;
-        document.getElementById('trend-kpi-1-val').innerText = `$${totalOut.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
-        document.getElementById('trend-kpi-1-val').style.color = 'var(--accent)';
-        document.getElementById('trend-kpi-2-label').innerText = useWeekly ? 'Weekly Avg' : 'Monthly Avg';
-        document.getElementById('trend-kpi-2-val').innerText = `$${(totalOut / countBuckets).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
-        document.getElementById('trend-kpi-2-val').style.color = 'var(--text)';
-        document.getElementById('trend-kpi-3-label').innerText = 'Peak Period';
-        document.getElementById('trend-kpi-3-val').innerText = `$${peakOut.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
-        document.getElementById('trend-kpi-3-val').style.color = 'var(--warning)';
-      }
-
-      const datasets = [];
-      if (focus === 'OVERALL') {
-        datasets.push({
-          label: 'Money In',
-          data: incomeSeries,
-          backgroundColor: 'rgba(107, 158, 120, 0.85)',
-          borderColor: '#6b9e78',
-          borderWidth: 1,
-          borderRadius: 6
-        });
-        datasets.push({
-          label: 'Money Out',
-          data: spendSeries,
-          backgroundColor: 'rgba(91, 130, 168, 0.85)',
-          borderColor: '#5b82a8',
-          borderWidth: 1,
-          borderRadius: 6
-        });
-      } else if (focus === 'INCOME_ONLY') {
-        datasets.push({
-          label: 'Money In',
-          data: incomeSeries,
-          backgroundColor: 'rgba(107, 158, 120, 0.85)',
-          borderColor: '#6b9e78',
-          borderWidth: 1,
-          borderRadius: 6
-        });
-      } else {
-        datasets.push({
-          label: focus === 'SPEND_ONLY' ? 'Money Out' : focus,
-          data: spendSeries,
-          backgroundColor: 'rgba(91, 130, 168, 0.85)',
-          borderColor: '#5b82a8',
-          borderWidth: 1,
-          borderRadius: 6
-        });
-
-        if (focus !== 'SPEND_ONLY' && !useWeekly) {
-          const envObj = rawEnvelopes.find(e => e.category && e.category.toLowerCase() === focus.toLowerCase());
-          const targetAmt = envObj ? parseFloat(envObj.target) || 0 : 0;
-          if (targetAmt > 0) {
-            datasets.push({
-              type: 'line',
-              label: `Monthly Target ($${targetAmt.toFixed(0)})`,
-              data: series.map(() => targetAmt),
-              borderColor: '#c9974c',
-              borderWidth: 2,
-              borderDash: [5, 5],
-              pointRadius: 0,
-              fill: false
-            });
-          }
-        }
-      }
-
-      if (trendsChartInstance) trendsChartInstance.destroy();
-
-      trendsChartInstance = new Chart(canvas.getContext('2d'), {
-        type: 'bar',
-        data: { labels: labels, datasets: datasets },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
-          plugins: {
-            legend: { labels: { color: '#475569', font: { size: 11 } } },
-            tooltip: {
-              backgroundColor: '#ffffff',
-              titleColor: '#1e293b',
-              bodyColor: '#334155',
-              borderColor: '#9db9d4',
-              borderWidth: 1.5,
-              callbacks: {
-                label: (ctx) => `${ctx.dataset.label}: $${(ctx.parsed.y || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`
-              }
-            }
-          },
-          scales: {
-            x: { ticks: { color: '#64748b', font: { size: 10 }, maxRotation: 45 }, grid: { color: 'rgba(100,116,139,0.08)' } },
-            y: { beginAtZero: true, ticks: { color: '#64748b', font: { size: 10 }, callback: (val) => '$' + val.toLocaleString() }, grid: { color: 'rgba(100,116,139,0.12)' } }
-          }
-        }
-      });
-    }
-
-    function buildPayeeDictionary() {
-      const map = {};
-      rawTransactions.forEach(t => {
-        const name = (t.payee || "").trim();
-        if (!name) return;
-        const lower = name.toLowerCase();
-        if (lower.startsWith("transfer ") || lower.includes("baseline reconciliation")) return;
-        const key = lower.replace(/[^a-z0-9]/g, "");
-        if (!key) return;
-        if (!map[key]) map[key] = { name: name, count: 0, envCounts: {}, acctCounts: {} };
-        const item = map[key];
-        item.count += 1;
-        if (item.count === 1) item.name = name;
-        const env = (t.envelope || "").trim();
-        if (env && env !== "Transfer" && env !== "Income") item.envCounts[env] = (item.envCounts[env] || 0) + 1;
-        const acct = (t.account || "").trim();
-        if (acct) item.acctCounts[acct] = (item.acctCounts[acct] || 0) + 1;
-      });
-
-      payeeDictionary = Object.values(map).map(item => {
-        const bestEnv = Object.entries(item.envCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || "";
-        const bestAcct = Object.entries(item.acctCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || (bestEnv ? ENVELOPE_ACCOUNT_ROUTING[bestEnv] : "");
-        return { name: item.name, count: item.count, envelope: bestEnv, account: bestAcct };
-      }).sort((a, b) => b.count - a.count);
-    }
-
-    function onPayeeInput(text) {
-      autoMatchEnvelope(text);
-      const listEl = document.getElementById('payee-autocomplete-list');
-      if (!listEl) return;
-      const query = (text || "").trim().toLowerCase();
-      if (!query || payeeDictionary.length === 0) {
-        listEl.classList.remove('open');
-        listEl.innerHTML = "";
-        return;
-      }
-      const prefixMatches = [];
-      const containsMatches = [];
-      payeeDictionary.forEach(item => {
-        const nameLower = item.name.toLowerCase();
-        if (nameLower === query) return;
-        if (nameLower.startsWith(query)) prefixMatches.push(item);
-        else if (nameLower.includes(query)) containsMatches.push(item);
-      });
-      const results = [...prefixMatches, ...containsMatches].slice(0, 6);
-      if (results.length === 0) {
-        listEl.classList.remove('open');
-        listEl.innerHTML = "";
-        return;
-      }
-      listEl.innerHTML = "";
-      results.forEach(item => {
-        const idx = item.name.toLowerCase().indexOf(query);
-        let highlighted = item.name;
-        if (idx !== -1) highlighted = `${item.name.slice(0, idx)}<mark>${item.name.slice(idx, idx + query.length)}</mark>${item.name.slice(idx + query.length)}`;
-        const row = document.createElement('div');
-        row.className = 'autocomplete-item';
-        const metaText = [item.envelope, item.account].filter(Boolean).join(" • ");
-        row.innerHTML = `<span class="ac-name">${highlighted}</span>${metaText ? `<span class="ac-meta">${metaText}</span>` : ''}`;
-        row.onmousedown = (e) => { e.preventDefault(); setPayee(item.name, item.envelope, item.account); closePayeeAutocomplete(); };
-        listEl.appendChild(row);
-      });
-      listEl.classList.add('open');
-    }
-
-    function closePayeeAutocomplete() {
-      const listEl = document.getElementById('payee-autocomplete-list');
-      if (listEl) listEl.classList.remove('open');
-    }
-
-    function showConfirmModal({ badge, title, body, match, yesText, isDanger }) {
-      return new Promise(resolve => {
-        confirmResolveFn = resolve;
-        const badgeEl = document.getElementById('modal-badge');
-        const yesBtn = document.getElementById('modal-yes-btn');
-        badgeEl.innerText = badge;
-        badgeEl.className = isDanger ? 'modal-badge danger' : 'modal-badge';
-        yesBtn.innerText = yesText;
-        yesBtn.className = isDanger ? 'btn-modal-yes danger' : 'btn-modal-yes';
-        document.getElementById('modal-title').innerText = title;
-        document.getElementById('modal-body').innerText = body;
-        const amtVal = parseFloat(match.amount) || 0;
-        document.getElementById('modal-match-details').innerHTML = `
-          <div class="modal-match-row"><span style="color: var(--text-muted);">Payee:</span><span style="font-weight: 700;">${match.payee}</span></div>
-          <div class="modal-match-row"><span style="color: var(--text-muted);">Date:</span><span>${match.date}</span></div>
-          <div class="modal-match-row"><span style="color: var(--text-muted);">Amount:</span><span style="font-weight: 700;">${amtVal < 0 ? '-' : '+'}$${Math.abs(amtVal).toFixed(2)}</span></div>
-          <div class="modal-match-row"><span style="color: var(--text-muted);">Account / Env:</span><span>${match.account || 'N/A'} • ${match.envelope || 'N/A'}</span></div>
-        `;
-        document.getElementById('confirm-modal').classList.add('open');
-      });
-    }
-
-    function resolveConfirmModal(proceed) {
-      document.getElementById('confirm-modal').classList.remove('open');
-      if (confirmResolveFn) {
-        const fn = confirmResolveFn;
-        confirmResolveFn = null;
-        fn(proceed);
-      }
-    }
-
-    async function requestDeleteTransaction(rowNum) {
-      const tx = rawTransactions.find(t => t.rowNum === rowNum);
-      if (!tx) {
-        showToast("Syncing ledger first...");
-        await fetchSheetData();
-        return;
-      }
-      const confirmed = await showConfirmModal({
-        badge: "Delete Entry",
-        title: "Remove Transaction?",
-        body: "This will permanently delete this row from your Google Sheet and recalculate your balances.",
-        match: tx,
-        yesText: "Yes, Delete Row",
-        isDanger: true
-      });
-      if (!confirmed) return;
-      showToast(`Deleting ${tx.payee}...`);
-      try {
-        await postPayload({ action: "delete", rowNum: tx.rowNum, payee: tx.payee, amount: tx.amount });
-        rawTransactions = rawTransactions.filter(t => t.rowNum !== rowNum);
-        saveLocalSnapshot();
-        markAllTabsDirty();
-        applyTxFilters();
-        showToast(`✓ Removed ${tx.payee}`);
-        setTimeout(fetchSheetData, 2800);
-      } catch (err) {
-        alert("Error deleting row: " + err);
-      }
-    }
-
-    function renderDynamicChips() {
-      const container = document.getElementById('dynamic-chips');
-      if (!container || !rawTransactions || rawTransactions.length === 0) return;
-      const excludedEnvelopes = new Set(["transfer", "income", "interest charge", "rent", "usaa debt loan", "insurance", "phones", "streaming/subscriptions"]);
-      const fixedPayees = new Set(["air force pay", "warrensburg pay", "rent + hoa", "usaa debt loan", "amex payment", "baseline reconciliation", "warrensburg sewer", "storage unit", "orderlymeds", "evergy", "american water"]);
-      rawBills.forEach(b => { if (b.payee) fixedPayees.add(b.payee.replace(/\([^)]*\)/g, "").trim().toLowerCase()); });
-
-      const stats = {};
-      rawTransactions.forEach(t => {
-        if ((parseFloat(t.amount) || 0) >= 0) return;
-        const env = (t.envelope || "").trim();
-        if (!env || excludedEnvelopes.has(env.toLowerCase())) return;
-        const rawName = (t.payee || "").trim();
-        if (!rawName) return;
-        const normKey = rawName.toLowerCase().replace(/[^a-z0-9]/g, "");
-        if (!normKey || fixedPayees.has(rawName.toLowerCase()) || normKey.includes("transfer") || normKey.includes("interest") || normKey.includes("baseline")) return;
-        if (!stats[normKey]) stats[normKey] = { displayName: rawName, count: 0, envCounts: {}, acctCounts: {} };
-        const entry = stats[normKey];
-        entry.count += 1;
-        if (entry.count === 1) entry.displayName = rawName;
-        entry.envCounts[env] = (entry.envCounts[env] || 0) + 1;
-        if (t.account) entry.acctCounts[t.account.trim()] = (entry.acctCounts[t.account.trim()] || 0) + 1;
-      });
-
-      const ranked = Object.values(stats).sort((a, b) => b.count - a.count).slice(0, 7);
-      if (ranked.length === 0) return;
-      container.innerHTML = "";
-      ranked.forEach(item => {
-        const bestEnv = Object.entries(item.envCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || "Miscellaneous";
-        const bestAcct = Object.entries(item.acctCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || ENVELOPE_ACCOUNT_ROUTING[bestEnv] || "Chase";
-        const chip = document.createElement('div');
-        chip.className = 'chip';
-        chip.innerText = item.displayName;
-        chip.onclick = () => { setPayee(item.displayName, bestEnv, bestAcct); closePayeeAutocomplete(); };
-        container.appendChild(chip);
-      });
-    }
-
-    function findDuplicateTransaction(dateStr, payeeStr, absAmount) {
-      const targetPayee = (payeeStr || "").toLowerCase().trim();
-      const targetAmt = Math.round(Math.abs(parseFloat(absAmount) || 0) * 100);
-      if (!dateStr || !targetPayee || targetAmt === 0) return null;
-      return rawTransactions.find(t => {
-        if (!t.date || t.date !== dateStr) return false;
-        return (t.payee || "").toLowerCase().trim() === targetPayee && Math.round(Math.abs(parseFloat(t.amount) || 0) * 100) === targetAmt;
-      }) || null;
-    }
-
-    function confirmDuplicatePopup(match) {
-      return showConfirmModal({
-        badge: "Possible Duplicate",
-        title: "Already in Your Ledger",
-        body: "A transaction with the same name, date, and amount already exists. Do you still want to log this one?",
-        match: match,
-        yesText: "Yes, Log Anyway",
-        isDanger: false
-      });
-    }
-
-    function initDate() {
-      const todayStr = toIsoDate(new Date());
-      ['tx-date', 'inc-date', 'tr-date'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el && !el.value) el.value = todayStr;
-      });
-    }
-
-    function setEntryMode(mode) {
-      document.getElementById('expense-mode-section').style.display = mode === 'expense' ? 'block' : 'none';
-      document.getElementById('income-mode-section').style.display = mode === 'income' ? 'block' : 'none';
-      document.getElementById('transfer-mode-section').style.display = mode === 'transfer' ? 'block' : 'none';
-      document.getElementById('mode-expense-btn').className = mode === 'expense' ? 'mode-btn active' : 'mode-btn';
-      document.getElementById('mode-income-btn').className = mode === 'income' ? 'mode-btn income-active' : 'mode-btn';
-      document.getElementById('mode-transfer-btn').className = mode === 'transfer' ? 'mode-btn active' : 'mode-btn';
-      const titles = { expense: 'Fast Expense Entry', income: 'Log Money In (Account Deposit)', transfer: 'Account Transfer / Card Payment' };
-      document.getElementById('entry-panel-title').innerText = titles[mode] || 'Fast Expense Entry';
-      closePayeeAutocomplete();
-    }
-
-    function setIncomePreset(payee, acct, note) {
-      document.getElementById('inc-payee').value = payee;
-      if (acct) document.getElementById('inc-account').value = acct;
-      if (note) document.getElementById('inc-notes').value = note;
-      document.getElementById('inc-amount').focus();
-    }
-
-    function setTransferPreset(fromAcct, toAcct) {
-      document.getElementById('tr-from').value = fromAcct;
-      document.getElementById('tr-to').value = toAcct;
-    }
-
-    function toggleSplitMode() {
-      isSplitMode = !isSplitMode;
-      document.getElementById('split-fields').style.display = isSplitMode ? 'block' : 'none';
-      document.getElementById('split-toggle-text').innerText = isSplitMode ? "✕ Cancel Split" : "+ Split Between 2 Envelopes";
-      document.getElementById('split-arrow').innerText = isSplitMode ? "▲" : "▼";
-      if (!isSplitMode) document.getElementById('tx-amount').readOnly = false;
-    }
-
-    function updateTotalFromSplit() {
-      const a1 = parseFloat(document.getElementById('split-amt-1').value) || 0;
-      const a2 = parseFloat(document.getElementById('split-amt-2').value) || 0;
-      if (a1 + a2 > 0) {
-        document.getElementById('tx-amount').value = (a1 + a2).toFixed(2);
-        document.getElementById('tx-amount').readOnly = true;
-      }
-    }
-
-    function setPayee(payee, env, acct) {
-      document.getElementById('tx-payee').value = payee;
-      if (env) {
-        document.getElementById('tx-envelope').value = env;
-        onEnvelopeSelected(env);
-      }
-      if (acct) document.getElementById('tx-account').value = acct;
-    }
-
-    function onEnvelopeSelected(envName) {
-      const acctDropdown = document.getElementById('tx-account');
-      if (ENVELOPE_ACCOUNT_ROUTING[envName]) acctDropdown.value = ENVELOPE_ACCOUNT_ROUTING[envName];
-    }
-
-    function autoMatchEnvelope(text) {
-      const lower = text.toLowerCase();
-      const map = {
-        "shoppette": "Car", "casey": "Car", "valero": "Car", "oil": "Car",
-        "sonic": "Food", "mcdonald": "Food", "chick-fil-a": "Food", "starbucks": "Food", "cava": "Food", "cafe du burg": "Food",
-        "commissary": "Groceries", "aldi": "Groceries", "hy-vee": "Groceries",
-        "sephora": "Beauty/Clothes", "ulta": "Beauty/Clothes", "torrid": "Beauty/Clothes", "old navy": "Beauty/Clothes",
-        "theater": "Entertainment", "amc": "Entertainment", "b&b": "Entertainment",
-        "orderlymeds": "Body/Health", "integrity": "Rent", "evergy": "Utilities", "water": "Utilities"
-      };
-      for (const [k, v] of Object.entries(map)) {
-        if (lower.includes(k)) {
-          document.getElementById('tx-envelope').value = v;
-          onEnvelopeSelected(v);
-          break;
-        }
-      }
-    }
-
-    async function fetchSheetData() {
-      const dot = document.getElementById('sync-dot');
-      const status = document.getElementById('sync-status');
-      dot.classList.add('syncing');
-      status.innerText = "Syncing...";
-
-      await flushOfflineQueue();
-
-      try {
-        const res = await fetch(SCRIPT_URL);
-        const data = await res.json();
-        applyPayloadToState(data);
-        saveLocalSnapshot();
-
-        dot.classList.remove('syncing');
-        status.innerText = "Google Sheet Live";
-        document.getElementById('offline-status-indicator').innerText = "Future dates auto-stage";
-      } catch (err) {
-        const loadedSnapshot = await loadStaticGitHubSnapshot();
-        dot.classList.remove('syncing');
-
-        if (loadedSnapshot) {
-          status.innerText = "Snapshot (Read-Only)";
-          document.getElementById('offline-status-indicator').innerText = "Work fallback — log writes on phone";
-        } else {
-          status.innerText = "Offline Mode";
-          document.getElementById('offline-status-indicator').innerText = "Working Offline";
-          renderActiveViewIfDirty();
-        }
-      }
-    }
-
-    function renderUpcomingTiles() {
-      const container = document.getElementById('upcoming-tiles-container');
-      if (!container) return;
-
-      const candidates = getNextRotationEvents().filter(ev => {
-        const pLow = ev.payee.toLowerCase();
-        return pLow !== "amex payment credit" && pLow !== "usaa debt loan principal";
-      });
-      const nextFour = candidates.slice(0, 4);
-      container.innerHTML = "";
-
-      nextFour.forEach(item => {
-        const tile = document.createElement('div');
-        tile.className = `upcoming-tile ${item.isIncome ? 'income-tile' : ''}`;
-        const sign = item.isIncome ? '+' : '-';
-        const amtColor = item.isIncome ? 'var(--positive)' : 'var(--text)';
-        tile.innerHTML = `
-          <div class="upcoming-date">
-            <span>${item.dateLabel}</span>
-            <span style="color: ${item.isIncome ? 'var(--positive)' : 'var(--accent)'};">${item.countdown}</span>
-          </div>
-          <div class="upcoming-payee" title="${item.payee}">${item.payee}</div>
-          <div class="upcoming-footer">
-            <span class="upcoming-acct">${item.account}</span>
-            <span class="upcoming-amt" style="color: ${amtColor};">${sign}$${Math.abs(item.amount).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
-          </div>
-        `;
-        container.appendChild(tile);
-      });
-    }
-
-    function renderDashboard() {
-      const container = document.getElementById('envelopes-container');
-      container.innerHTML = "";
-
-      const now = new Date();
-      const daysInCurrentMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-      const daysLeft = Math.max(1, daysInCurrentMonth - now.getDate());
-      document.getElementById('kpi-days').innerText = `${daysLeft} days left`;
-
-      let totalVarRemaining = 0;
-      let toneIdx = 0;
-
-      rawEnvelopes.forEach(env => {
-        if (!env.category) return;
-        const catLower = env.category.toLowerCase().trim();
-        if (catLower === 'total' || catLower === 'internet' || catLower.includes('monthly budget') || catLower.includes('spending status') || catLower === 'category') return;
-
-        const isLife = LIFESTYLE.includes(env.category);
-        const spent = Math.abs(parseFloat(env.spent) || 0);
-        const target = parseFloat(env.target) || 0;
-        const remaining = target - spent;
-        const rawPct = target > 0 ? Math.round((remaining / target) * 100) : 0;
-        const barPct = Math.max(0, Math.min(100, rawPct));
-        const dailyBurn = remaining > 0 ? (remaining / daysLeft).toFixed(2) : "0.00";
-
-        if (isLife) totalVarRemaining += Math.max(0, remaining);
-
-        const isOver = remaining < 0;
-        const tone = ENVELOPE_TONES[toneIdx % ENVELOPE_TONES.length];
-        toneIdx++;
-
-        const cardCls = isOver ? 'env-tone-rose' : tone.cls;
-        const barColor = isOver ? '#c96f7b' : (rawPct < 20 ? '#c9974c' : tone.bar);
-        const pctLabel = isOver ? `${rawPct}%` : `${rawPct}% Left`;
-
-        const div = document.createElement('div');
-        div.className = `envelope-row ${cardCls}`;
-        div.onclick = () => openEnvelopeDetail(env.category, target, spent, remaining);
-        div.innerHTML = `
-          <div class="env-meta">
-            <span class="env-title">${env.category}</span>
-            <span class="env-numbers" style="color: ${isOver ? 'var(--negative)' : 'var(--text-muted)'}">
-              <strong style="color:var(--text);">$${spent.toFixed(2)}</strong> of $${target.toFixed(2)} (${remaining < 0 ? '-' : ''}$${Math.abs(remaining).toFixed(2)} left)
-            </span>
-          </div>
-          <div class="track">
-            <div class="fill" style="width: ${barPct}%; background: ${barColor};"></div>
-          </div>
-          <div class="env-sub-row">
-            <span style="color: ${isOver ? 'var(--negative)' : 'var(--text-muted)'}; font-weight: 600;">${pctLabel}</span>
-            <span style="color: ${isOver ? 'var(--negative)' : 'var(--text-muted)'}; font-weight: 500;">${remaining > 0 ? `$${dailyBurn}/day target` : (isOver ? 'Limit reached' : 'Allocated')}</span>
-          </div>
-        `;
-        container.appendChild(div);
-      });
-
-      document.getElementById('kpi-remaining').innerText = `$${totalVarRemaining.toFixed(2)}`;
-      document.getElementById('kpi-daily').innerHTML = `$${(totalVarRemaining / daysLeft).toFixed(2)}<span style="font-size:0.72rem; font-weight:500; color:var(--text-muted);">/day</span>`;
-    }
-
-    function renderAccounts() {
-      const container = document.getElementById('accounts-container');
-      const bannerEl = document.getElementById('debt-payoff-banner');
-      if (!container) return;
-      container.innerHTML = "";
-
-      if (bannerEl && rawDebtSummary && rawDebtSummary.totalDebt > 0) {
-        bannerEl.style.display = "flex";
-        bannerEl.innerHTML = `
-          <div>
-            <span style="color: var(--text-muted); font-size: 0.7rem; text-transform: uppercase; font-weight: 700; display: block;">Total Debt Balance</span>
-            <strong style="font-size: 0.98rem; color: var(--negative);">-$${rawDebtSummary.totalDebt.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong>
-          </div>
-          <div style="text-align: right;">
-            <span style="color: var(--text-muted); font-size: 0.7rem; text-transform: uppercase; font-weight: 700; display: block;">Projected Payoff</span>
-            <strong style="font-size: 0.92rem; color: var(--accent);">${rawDebtSummary.targetPayoffLabel || 'Nov 2029'}</strong>
-          </div>
-        `;
-      } else if (bannerEl) {
-        bannerEl.style.display = "none";
-      }
-
-      if (!rawAccounts || rawAccounts.length === 0) {
-        container.innerHTML = `<p style="color: var(--text-muted); font-size: 0.85rem; padding: 12px 0;">No accounts loaded. Tap sync above to refresh.</p>`;
-        return;
-      }
-
-      const pendingByAcct = {};
-      rawTransactions.forEach(t => {
-        if (!t.pending) return;
-        const acctKey = (t.account || "").toLowerCase().trim();
-        if (!acctKey) return;
-        pendingByAcct[acctKey] = (pendingByAcct[acctKey] || 0) + (parseFloat(t.amount) || 0);
-      });
-
-      rawAccounts.forEach(acct => {
-        const budgetBal = parseFloat(acct.balance) || 0;
-        const isCreditOrLoan = isLiabilityAccount(acct);
-        const isNeg = isCreditOrLoan || budgetBal < 0;
-
-        const pendingSigned = pendingByAcct[acct.name.toLowerCase().trim()] || 0;
-        const hasPending = Math.abs(pendingSigned) >= 0.005;
-
-        let clearedBal = budgetBal;
-        if (hasPending) {
-          clearedBal = (isCreditOrLoan && budgetBal >= 0) ? (budgetBal + pendingSigned) : (budgetBal - pendingSigned);
-        }
-
-        const subLineHtml = hasPending
-          ? `<span class="acct-cleared-line">Bank Cleared: ${isNeg ? '-' : ''}$${Math.abs(clearedBal).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} • <span class="acct-pending-pill">$${Math.abs(pendingSigned).toFixed(2)} pending</span></span>`
-          : `<span class="acct-cleared-line" style="color: var(--text-dim);">Bank Cleared: matches budget</span>`;
-
-        const div = document.createElement('div');
-        div.className = `acct-card ${isNeg ? 'liability-card' : 'asset-card'}`;
-        div.onclick = () => filterHistoryByAccount(acct.name);
-        div.innerHTML = `
-          <div class="acct-meta">
-            <span class="acct-title">${acct.name}</span>
-            <span class="acct-type">${acct.type || 'Standard Account'}</span>
-          </div>
-          <div class="acct-balances">
-            <span class="acct-amt" style="color: ${isNeg ? 'var(--text)' : 'var(--positive)'}">
-              ${isNeg ? '-' : ''}$${Math.abs(budgetBal).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}
-            </span>
-            ${subLineHtml}
-          </div>
-        `;
-        container.appendChild(div);
-      });
-    }
-
-    function filterHistoryByAccount(accountName) {
-      const acctSelect = document.getElementById('filter-account');
-      document.getElementById('filter-envelope').value = 'ALL';
-      document.getElementById('filter-payee').value = '';
-      let matched = false;
-      for (let i = 0; i < acctSelect.options.length; i++) {
-        if (acctSelect.options[i].value.toLowerCase() === accountName.toLowerCase()) {
-          acctSelect.selectedIndex = i;
-          matched = true;
-          break;
-        }
-      }
-      if (!matched) {
-        const opt = document.createElement('option');
-        opt.value = accountName;
-        opt.text = accountName;
-        acctSelect.add(opt);
-        acctSelect.value = accountName;
-      }
-      dirtyTabs.transactions = true;
-      switchNav('transactions', document.getElementById('nav-transactions'));
-    }
-
-    function renderBillsChecklist() {
-      const container = document.getElementById('bills-dynamic-container');
-      if (!container) return;
-      container.innerHTML = "";
-
-      const now = new Date();
-      const currentYear = now.getFullYear();
-      const currentMonth = now.getMonth();
-      const currentDay = now.getDate();
-      const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-      document.getElementById('bills-month-tag').innerText = `${monthNames[currentMonth]} ${currentYear} Cycle`;
-
-      const clearedKeys = {};
-      rawTransactions.forEach(t => {
-        if (!t.date) return;
-        const parts = t.date.split('-');
-        if (parts.length === 3 && parseInt(parts[0], 10) === currentYear && (parseInt(parts[1], 10) - 1) === currentMonth) {
-          const pKey = (t.payee || "").toLowerCase().trim();
-          const aKey = (t.account || "").toLowerCase().trim();
-          clearedKeys[pKey + "|" + aKey] = true;
-          clearedKeys[pKey] = true;
-        }
-      });
-
-      const sectionOrder = [
-        { key: "USAA Checking", label: "USAA Checking (Direct ACH)" },
-        { key: "Chase", label: "Chase Card (Fixed & Utilities)" },
-        { key: "USAA Credit Card", label: "USAA Credit Card (Fixed Services)" },
-        { key: "Other Accounts", label: "Other Accounts" }
-      ];
-
-      let totalCommitted = 0, totalCleared = 0, totalPending = 0;
-
-      sectionOrder.forEach(sec => {
-        const items = rawBills.filter(b => b.section === sec.key);
-        if (items.length === 0) return;
-
-        const groupDiv = document.createElement('div');
-        groupDiv.className = 'bill-group';
-        let grpTotal = 0;
-        items.forEach(it => grpTotal += parseFloat(it.amount) || 0);
-        groupDiv.innerHTML = `<div class="bill-group-header"><span>${sec.label}</span><span>$${grpTotal.toFixed(2)}/mo</span></div>`;
-
-        items.forEach(item => {
-          const amt = parseFloat(item.amount) || 0;
-          totalCommitted += amt;
-          const cleanPayee = item.payee.replace(/\([^)]*\)/g, "").trim();
-          const pLower = cleanPayee.toLowerCase();
-          const aLower = (item.account || "").toLowerCase().trim();
-
-          const isCleared = item.paid || clearedKeys[pLower + "|" + aLower] || clearedKeys[pLower] ||
-                            (pLower.includes("rent") && clearedKeys["integrity rentals"]) ||
-                            (pLower.includes("water") && clearedKeys["american water"]);
-
-          if (isCleared) totalCleared += amt;
-          else totalPending += amt;
-
-          const itemDiv = document.createElement('div');
-          itemDiv.className = `bill-item ${isCleared ? 'cleared' : ''}`;
-          let statusBadge = isCleared ? `<span class="tag-status-cleared">✓ Cleared</span>` : `<span class="tag-status-pending">Due Day ${item.day}</span>`;
-          let manualAction = (!item.auto && !isCleared) ? `<button class="btn-manual-pay" onclick="payManualBill('${cleanPayee.replace(/'/g, "\\'")}', '${item.envelope}', '${item.account}', ${amt})">Post to Sheet</button>` : "";
-
-          itemDiv.innerHTML = `
-            <div>
-              <strong>${item.payee}</strong>
-              <div style="font-size:0.7rem;color:var(--text-muted);display:flex;align-items:center;gap:4px;margin-top:3px;">
-                ${item.auto ? '<span class="tag-auto">AutoPay</span>' : '<span class="tag-manual">Manual Pay</span>'}
-                ${statusBadge}
-              </div>
-            </div>
-            <div class="bill-right">${manualAction}<span style="font-weight:700; font-variant-numeric: tabular-nums;">$${amt.toFixed(2)}</span></div>
-          `;
-          groupDiv.appendChild(itemDiv);
-        });
-        container.appendChild(groupDiv);
-      });
-
-      const annDiv = document.createElement('div');
-      annDiv.className = 'bill-group';
-      annDiv.innerHTML = `<div class="bill-group-header"><span>Annual Subscriptions Schedule</span><span>$551.98/yr (~$46/mo)</span></div>`;
-      ANNUAL_SUBS.forEach(ann => {
-        const itemDiv = document.createElement('div');
-        itemDiv.className = 'bill-item';
-        itemDiv.innerHTML = `
-          <div><strong>${ann.payee}</strong><div style="font-size:0.7rem;color:var(--text-muted);">${monthNames[ann.month - 1]} ${ann.day}</div></div>
-          <span style="font-weight:700; font-variant-numeric: tabular-nums;">$${ann.cost.toFixed(2)}</span>
-        `;
-        annDiv.appendChild(itemDiv);
-      });
-      container.appendChild(annDiv);
-
-      document.getElementById('bills-kpi-cleared').innerText = `$${totalCleared.toFixed(2)}`;
-      document.getElementById('bills-kpi-pending').innerText = `$${totalPending.toFixed(2)}`;
-      document.getElementById('bills-kpi-total').innerText = `$${totalCommitted.toFixed(2)}`;
-    }
-
-    async function payManualBill(payee, env, acct, amt) {
-      const dateStr = toIsoDate(new Date());
-      const dup = findDuplicateTransaction(dateStr, payee, amt);
-      if (dup) {
-        const ok = await confirmDuplicatePopup(dup);
-        if (!ok) return;
-      } else if (!confirm(`Post ${payee} ($${amt.toFixed(2)}) to Google Sheet now?`)) return;
-
-      showToast(`Posting ${payee}...`);
-      try {
-        await postPayload({ date: dateStr, payee: payee, account: acct, envelope: env, amount: -Math.abs(amt), notes: "Manual Bill Post via Aegis App", pending: true });
-        const targetBill = rawBills.find(b => b.payee.replace(/\([^)]*\)/g, "").trim().toLowerCase() === payee.toLowerCase());
-        if (targetBill) targetBill.paid = true;
-        renderBillsChecklist();
-        showToast(`✓ Logged ${payee} ($${amt.toFixed(2)})`);
-        setTimeout(fetchSheetData, 2800);
-      } catch (err) {
-        alert("Error posting manual bill: " + err);
-      }
-    }
-
-    /* HISTORY: REVERSE-CHRONOLOGICAL SCHEDULED ITEMS DROP DIRECTLY INTO LIVE TRANSACTIONS */
-    function applyTxFilters() {
-      const container = document.getElementById('master-tx-container');
-      const summaryTag = document.getElementById('tx-summary-tag');
-      const footerBox = document.getElementById('history-chunk-footer');
-      if (!container) return;
-      container.innerHTML = "";
-
-      const envFilter = document.getElementById('filter-envelope').value;
-      const acctFilter = document.getElementById('filter-account').value;
-      const payeeSearch = document.getElementById('filter-payee').value.trim().toLowerCase();
-
-      const runningBalByRow = {};
-      let acctObj = null;
-      let isCreditOrLoan = false;
-
-      if (acctFilter !== 'ALL') {
-        acctObj = rawAccounts.find(a => a.name && a.name.toLowerCase() === acctFilter.toLowerCase());
-        if (acctObj) {
-          isCreditOrLoan = isLiabilityAccount(acctObj);
-          let cursorBal = parseFloat(acctObj.balance) || 0;
-          rawTransactions.forEach(t => {
-            if (!t.account || t.account.toLowerCase() !== acctFilter.toLowerCase()) return;
-            runningBalByRow[t.rowNum] = cursorBal;
-            const signedAmt = parseFloat(t.amount) || 0;
-            cursorBal = (isCreditOrLoan && cursorBal >= 0) ? (cursorBal + signedAmt) : (cursorBal - signedAmt);
-          });
-        }
-      }
-
-      let upcomingEvents = getNextRotationEvents().filter(ev => {
-        const matchesEnv = (envFilter === 'ALL') || (ev.envelope && ev.envelope.toLowerCase() === envFilter.toLowerCase());
-        const matchesAcct = (acctFilter === 'ALL') || (ev.account && ev.account.toLowerCase() === acctFilter.toLowerCase());
-        const matchesPayee = !payeeSearch || (ev.payee && ev.payee.toLowerCase().includes(payeeSearch));
-        return matchesEnv && matchesAcct && matchesPayee;
-      });
-
-      if (acctFilter !== 'ALL' && acctObj) {
-        let projCursor = parseFloat(acctObj.balance) || 0;
-        upcomingEvents.forEach(ev => {
-          const signedAmt = parseFloat(ev.amount) || 0;
-          projCursor = (isCreditOrLoan && projCursor >= 0) ? (projCursor - signedAmt) : (projCursor + signedAmt);
-          ev.projectedBalance = projCursor;
-        });
-      }
-
-      // Always reverse so furthest date is at top and next due item sits directly above latest live transaction
-      upcomingEvents = [...upcomingEvents].reverse();
-
-      if (upcomingEvents.length > 0) {
-        const upHeader = document.createElement('div');
-        upHeader.className = 'month-header';
-        upHeader.innerHTML = `<span>Next Scheduled Rotation (${upcomingEvents.length})</span>`;
-        container.appendChild(upHeader);
-
-        upcomingEvents.forEach(ev => {
-          const div = document.createElement('div');
-          div.className = 'tx-item scheduled-tx';
-          const amt = parseFloat(ev.amount) || 0;
-          const isNegative = amt < 0;
-          const projHtml = (acctFilter !== 'ALL' && typeof ev.projectedBalance === 'number')
-            ? `<span class="tx-running-bal projected">Proj: ${formatSignedCurrency(ev.projectedBalance, isCreditOrLoan)}</span>` : '';
-          const stagedBadge = ev.isManualFuture ? `<span class="tag-staged-pill">Staged</span>` : '';
-          const cancelBtn = (ev.isManualFuture && ev.futureRowNum)
-            ? `<button type="button" class="btn-tx-action del" title="Cancel Scheduled Entry" onclick="deleteFutureTransaction(${ev.futureRowNum}, '${ev.payee.replace(/'/g, "\\'")}')">✕</button>` : '';
-
-          div.innerHTML = `
-            <div class="tx-left">
-              <span class="tx-payee">${ev.payee} <span class="tag-scheduled-pill">${ev.countdown}</span>${stagedBadge}</span>
-              <span class="tx-sub">${ev.date} • ${ev.envelope} • ${ev.account}</span>
-            </div>
-            <div class="tx-right">
-              <div class="tx-amt-stack">
-                <span class="tx-amt" style="color: ${isNegative ? 'var(--text)' : 'var(--positive)'}">${isNegative ? '-' : '+'}$${Math.abs(amt).toFixed(2)}</span>
-                ${projHtml}
-              </div>
-              ${cancelBtn}
-            </div>
-          `;
-          container.appendChild(div);
-        });
-      }
-
-      const filtered = rawTransactions.filter(t => {
-        const matchesEnv = (envFilter === 'ALL') || (t.envelope && t.envelope.toLowerCase() === envFilter.toLowerCase());
-        const matchesAcct = (acctFilter === 'ALL') || (t.account && t.account.toLowerCase() === acctFilter.toLowerCase());
-        const matchesPayee = !payeeSearch || (t.payee && t.payee.toLowerCase().includes(payeeSearch)) || (t.notes && t.notes.toLowerCase().includes(payeeSearch));
-        return matchesEnv && matchesAcct && matchesPayee;
-      });
-
-      let matchSum = 0;
-      filtered.forEach(t => { matchSum += parseFloat(t.amount) || 0; });
-      if (summaryTag) summaryTag.innerText = `(${filtered.length} items • ${matchSum < 0 ? '-' : ''}$${Math.abs(matchSum).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})})`;
-
-      if (filtered.length === 0 && upcomingEvents.length === 0) {
-        container.innerHTML = `<p style="color: var(--text-muted); font-size: 0.85rem; padding: 16px 0;">No matching transactions in loaded months.</p>`;
-      } else {
-        const groups = {};
-        filtered.forEach(item => {
-          const ym = item.date ? item.date.substring(0, 7) : "Other";
-          if (!groups[ym]) groups[ym] = [];
-          groups[ym].push(item);
-        });
-        Object.keys(groups).sort().reverse().forEach(ym => {
-          const list = groups[ym];
-          const h = document.createElement('div');
-          h.className = 'month-header';
-          h.innerText = `${ym} (${list.length} Items)`;
-          container.appendChild(h);
-
-          list.forEach(item => {
-            const div = document.createElement('div');
-            const isPending = Boolean(item.pending);
-            div.className = `tx-item ${isPending ? 'pending-tx' : 'cleared-tx'}`;
-            const amt = parseFloat(item.amount);
-            const isNegative = amt < 0;
-            const runBal = runningBalByRow[item.rowNum];
-            const runBalHtml = (acctFilter !== 'ALL' && typeof runBal === 'number')
-              ? `<span class="tx-running-bal">Bal: ${formatSignedCurrency(runBal, isCreditOrLoan)}</span>` : '';
-            const pendingBox = item.rowNum
-              ? `<label class="pending-check-wrap" title="${isPending ? 'Pending' : 'Cleared'}"><input type="checkbox" class="pending-checkbox" ${isPending ? 'checked' : ''} onchange="toggleTxPending(${item.rowNum}, this.checked)"></label>` : '';
-            const editBtn = item.rowNum ? `<button type="button" class="btn-tx-action edit" title="Edit" onclick="openEditTxModal(${item.rowNum})">✎</button>` : '';
-            const delBtn = item.rowNum ? `<button type="button" class="btn-tx-action del" title="Delete" onclick="requestDeleteTransaction(${item.rowNum})">✕</button>` : '';
-
-            div.innerHTML = `
-              <div class="tx-left">
-                <span class="tx-payee">${item.payee}</span>
-                <span class="tx-sub">${item.date} • ${item.envelope || 'Uncategorized'} • ${item.account}${item.notes ? ' • ' + item.notes : ''}</span>
-              </div>
-              <div class="tx-right">
-                <div class="tx-amt-stack">
-                  <span class="tx-amt" style="color: ${isNegative ? 'var(--text)' : 'var(--positive)'}">${isNegative ? '-' : '+'}$${Math.abs(amt).toFixed(2)}</span>
-                  ${runBalHtml}
-                </div>
-                ${pendingBox}${editBtn}${delBtn}
-              </div>
-            `;
-            container.appendChild(div);
-          });
-        });
-      }
-
-      if (footerBox) footerBox.style.display = hasMoreHistory ? 'flex' : 'none';
-    }
-
-    function resetTxFilters() {
-      document.getElementById('filter-envelope').value = 'ALL';
-      document.getElementById('filter-account').value = 'ALL';
-      document.getElementById('filter-payee').value = '';
-      applyTxFilters();
-    }
-
-    function openEnvelopeDetail(catName, target, spent, remaining) {
-      document.querySelectorAll('.view-panel').forEach(v => v.style.display = 'none');
-      document.getElementById('view-detail').style.display = 'block';
-      document.getElementById('detail-env-title').innerText = catName;
-      document.getElementById('detail-target').innerText = `$${target.toFixed(2)}`;
-      document.getElementById('detail-spent').innerText = `-$${spent.toFixed(2)}`;
-      document.getElementById('detail-remaining').innerText = `$${remaining.toFixed(2)}`;
-      document.getElementById('detail-remaining').style.color = remaining < 0 ? 'var(--negative)' : 'var(--accent)';
-      renderEnvelopeTransactions(catName);
-    }
-
-    function closeEnvelopeDetail() {
-      document.querySelectorAll('.view-panel').forEach(v => v.style.display = 'none');
-      document.getElementById('view-dashboard').style.display = 'block';
-    }
-
-    /* ENVELOPE DETAIL: INCLUDES REVERSE-CHRONOLOGICAL SCHEDULED ITEMS */
-    function renderEnvelopeTransactions(catName) {
-      const container = document.getElementById('detail-tx-container');
-      container.innerHTML = "";
-
-      const upcomingMatches = getNextRotationEvents()
-        .filter(ev => ev.envelope && ev.envelope.toLowerCase() === catName.toLowerCase())
-        .reverse();
-
-      if (upcomingMatches.length > 0) {
-        const upH = document.createElement('div');
-        upH.className = 'month-header';
-        upH.innerText = `Next Scheduled Rotation (${upcomingMatches.length})`;
-        container.appendChild(upH);
-
-        upcomingMatches.forEach(ev => {
-          const div = document.createElement('div');
-          div.className = 'tx-item scheduled-tx';
-          const amt = parseFloat(ev.amount) || 0;
-          const isNegative = amt < 0;
-          const stagedBadge = ev.isManualFuture ? `<span class="tag-staged-pill">Staged</span>` : '';
-          div.innerHTML = `
-            <div class="tx-left">
-              <span class="tx-payee">${ev.payee} <span class="tag-scheduled-pill">${ev.countdown}</span>${stagedBadge}</span>
-              <span class="tx-sub">${ev.date} • ${ev.account}</span>
-            </div>
-            <span class="tx-amt" style="color: ${isNegative ? 'var(--text)' : 'var(--positive)'}">${isNegative ? '-' : '+'}$${Math.abs(amt).toFixed(2)}</span>
-          `;
-          container.appendChild(div);
-        });
-      }
-
-      const matches = rawTransactions.filter(t => t.envelope.toLowerCase() === catName.toLowerCase());
-      if (matches.length === 0 && upcomingMatches.length === 0) {
-        container.innerHTML = `<p style="color: var(--text-muted); font-size: 0.85rem; padding: 12px 0;">No transactions recorded for ${catName} in the last 3 months.</p>`;
-        return;
-      }
-
-      const thisMonth = [], lastMonth = [];
-      const now = new Date();
-      const currentYearMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-      const prevDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-      const prevYearMonth = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, '0')}`;
-
-      matches.forEach(t => {
-        const ym = t.date.substring(0, 7);
-        if (ym === currentYearMonth) thisMonth.push(t);
-        else if (ym === prevYearMonth) lastMonth.push(t);
-      });
-
-      function buildList(list, label) {
-        if (list.length === 0) return;
-        const h = document.createElement('div');
-        h.className = 'month-header';
-        h.innerText = label;
-        container.appendChild(h);
-        list.forEach(item => {
-          const div = document.createElement('div');
-          div.className = `tx-item ${item.pending ? 'pending-tx' : 'cleared-tx'}`;
-          const amt = parseFloat(item.amount);
-          const isNegative = amt < 0;
-          div.innerHTML = `
-            <div class="tx-left">
-              <span class="tx-payee">${item.payee}</span>
-              <span class="tx-sub">${item.date} • ${item.account}${item.notes ? ' • ' + item.notes : ''}</span>
-            </div>
-            <span class="tx-amt" style="color: ${isNegative ? 'var(--text)' : 'var(--positive)'}">${isNegative ? '-' : '+'}$${Math.abs(amt).toFixed(2)}</span>
-          `;
-          container.appendChild(div);
-        });
-      }
-
-      buildList(thisMonth, `This Month (${currentYearMonth}) — ${thisMonth.length} Transactions`);
-      buildList(lastMonth, `Last Month (${prevYearMonth}) — ${lastMonth.length} Transactions`);
-    }
-
-    function switchNav(viewId, el) {
-      activeView = viewId;
-      document.querySelectorAll('.view-panel').forEach(v => v.style.display = 'none');
-      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-      document.getElementById('view-' + viewId).style.display = 'block';
-      if (el) el.classList.add('active');
-      closePayeeAutocomplete();
-      renderActiveViewIfDirty();
-    }
-
-    async function postPayload(payload) {
-      if (!navigator.onLine) { enqueueOffline(payload); return; }
-      try {
-        await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-      } catch (err) {
-        enqueueOffline(payload);
-      }
-    }
-
-    function enqueueOffline(payload) {
-      const q = JSON.parse(localStorage.getItem('aegis_offline_queue') || '[]');
-      q.push(payload);
-      localStorage.setItem('aegis_offline_queue', JSON.stringify(q));
-      showToast(`⚡ Saved Offline (${q.length} queued)`);
-    }
-
-    async function flushOfflineQueue() {
-      const q = JSON.parse(localStorage.getItem('aegis_offline_queue') || '[]');
-      if (q.length === 0 || !navigator.onLine) return;
-      showToast(`Syncing ${q.length} offline entries...`);
-      while (q.length > 0) {
-        const item = q.shift();
-        try {
-          await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(item) });
-        } catch (e) {
-          q.unshift(item);
-          break;
-        }
-      }
-      localStorage.setItem('aegis_offline_queue', JSON.stringify(q));
-    }
-
-    async function submitTransaction(e) {
-      e.preventDefault();
-      closePayeeAutocomplete();
-      const todayStr = toIsoDate(new Date());
-      const dateVal = document.getElementById('tx-date').value;
-      const isFuture = dateVal > todayStr;
-      const payee = document.getElementById('tx-payee').value.trim();
-      const account = document.getElementById('tx-account').value;
-      const baseNote = document.getElementById('tx-notes').value.trim();
-      const isPending = document.getElementById('tx-pending').checked;
-
-      if (isSplitMode) {
-        const dup = findDuplicateTransaction(dateVal, payee, document.getElementById('split-amt-1').value) || findDuplicateTransaction(dateVal, payee, document.getElementById('split-amt-2').value);
-        if (dup && !(await confirmDuplicatePopup(dup))) return;
-      } else {
-        const dup = findDuplicateTransaction(dateVal, payee, document.getElementById('tx-amount').value);
-        if (dup && !(await confirmDuplicatePopup(dup))) return;
-      }
-
-      const btn = document.getElementById('btn-save');
-      btn.innerText = isFuture ? "Staging Future Entry..." : "Posting...";
-      btn.disabled = true;
-
-      try {
-        if (isSplitMode) {
-          const env1 = document.getElementById('split-env-1').value;
-          const amt1 = parseFloat(document.getElementById('split-amt-1').value);
-          const env2 = document.getElementById('split-env-2').value;
-          const amt2 = parseFloat(document.getElementById('split-amt-2').value);
-          const totalAmt = (amt1 + amt2).toFixed(2);
-          const note1 = `Split payment (1 of 2) from $${totalAmt} at ${payee}${baseNote ? ' - ' + baseNote : ''}`;
-          const note2 = `Split payment (2 of 2) from $${totalAmt} at ${payee}${baseNote ? ' - ' + baseNote : ''}`;
-          await postPayload({ date: dateVal, payee: payee, account: account, envelope: env1, amount: -Math.abs(amt1), notes: note1, pending: isPending });
-          await postPayload({ date: dateVal, payee: payee, account: account, envelope: env2, amount: -Math.abs(amt2), notes: note2, pending: isPending });
-          if (isFuture) {
-            rawFutureTransactions.push(
-              { futureRowNum: null, date: dateVal, envelope: env1, account: account, payee: payee, notes: note1, amount: -Math.abs(amt1), pending: isPending, transferTo: "" },
-              { futureRowNum: null, date: dateVal, envelope: env2, account: account, payee: payee, notes: note2, amount: -Math.abs(amt2), pending: isPending, transferTo: "" }
-            );
-            saveLocalSnapshot();
-            markAllTabsDirty();
-          }
-          showToast(isFuture ? `✓ Staged 2 split rows for ${dateVal}` : "✓ Logged 2 Split Rows");
-        } else {
-          const envelope = document.getElementById('tx-envelope').value;
-          const amount = -Math.abs(parseFloat(document.getElementById('tx-amount').value));
-          const finalNote = baseNote || "Via Aegis App";
-          await postPayload({ date: dateVal, payee: payee, account: account, envelope: envelope, amount: amount, notes: finalNote, pending: isPending });
-          if (isFuture) {
-            rawFutureTransactions.push({ futureRowNum: null, date: dateVal, envelope: envelope, account: account, payee: payee, notes: finalNote, amount: amount, pending: isPending, transferTo: "" });
-            saveLocalSnapshot();
-            markAllTabsDirty();
-          }
-          showToast(isFuture ? `✓ Staged ${payee} for ${dateVal}` : "✓ Saved to Google Sheet");
-        }
-
-        document.getElementById('tx-form').reset();
-        document.getElementById('tx-pending').checked = true;
-        initDate();
-        onEnvelopeSelected(document.getElementById('tx-envelope').value);
-        if (isSplitMode) toggleSplitMode();
-        switchNav('dashboard', document.getElementById('nav-dashboard'));
-        setTimeout(fetchSheetData, 2800);
-      } catch (err) {
-        alert("Error posting: " + err);
-      } finally {
-        btn.innerText = "Log Expense to Google Sheet";
-        btn.disabled = false;
-      }
-    }
-
-    async function submitIncome(e) {
-      e.preventDefault();
-      const todayStr = toIsoDate(new Date());
-      const dateVal = document.getElementById('inc-date').value;
-      const isFuture = dateVal > todayStr;
-      const payee = document.getElementById('inc-payee').value.trim();
-      const account = document.getElementById('inc-account').value;
-      const amount = Math.abs(parseFloat(document.getElementById('inc-amount').value) || 0);
-      const baseNote = document.getElementById('inc-notes').value.trim();
-      const isPending = document.getElementById('inc-pending').checked;
-
-      const dup = findDuplicateTransaction(dateVal, payee, amount);
-      if (dup && !(await confirmDuplicatePopup(dup))) return;
-
-      const btn = document.getElementById('btn-income-save');
-      btn.innerText = isFuture ? "Staging..." : "Posting...";
-      btn.disabled = true;
-
-      try {
-        const finalNote = baseNote || "External Money In via Aegis App";
-        await postPayload({ date: dateVal, payee: payee, account: account, envelope: "Income", amount: amount, notes: finalNote, pending: isPending });
-        if (isFuture) {
-          rawFutureTransactions.push({ futureRowNum: null, date: dateVal, envelope: "Income", account: account, payee: payee, notes: finalNote, amount: amount, pending: isPending, transferTo: "" });
-          saveLocalSnapshot();
-          markAllTabsDirty();
-        }
-        showToast(isFuture ? `✓ Staged +$${amount.toFixed(2)} for ${dateVal}` : `✓ Logged +$${amount.toFixed(2)} to ${account}`);
-        document.getElementById('income-form').reset();
-        document.getElementById('inc-pending').checked = true;
-        initDate();
-        setEntryMode('expense');
-        switchNav('accounts', document.getElementById('nav-accounts'));
-        setTimeout(fetchSheetData, 2800);
-      } catch (err) {
-        alert("Error posting income: " + err);
-      } finally {
-        btn.innerText = "Log Money In (+)";
-        btn.disabled = false;
-      }
-    }
-
-    async function submitTransfer(e) {
-      e.preventDefault();
-      const fromAcct = document.getElementById('tr-from').value;
-      const toAcct = document.getElementById('tr-to').value;
-      if (fromAcct === toAcct) { alert("Source and destination accounts must be different."); return; }
-
-      const todayStr = toIsoDate(new Date());
-      const dateVal = document.getElementById('tr-date').value;
-      const isFuture = dateVal > todayStr;
-      const amount = Math.abs(parseFloat(document.getElementById('tr-amount').value) || 0);
-      const outPayee = `Transfer to ${toAcct}`;
-      const isPending = document.getElementById('tr-pending').checked;
-
-      const dup = findDuplicateTransaction(dateVal, outPayee, amount);
-      if (dup && !(await confirmDuplicatePopup(dup))) return;
-
-      const btn = document.getElementById('btn-transfer-save');
-      btn.innerText = isFuture ? "Staging Transfer..." : "Executing Transfer...";
-      btn.disabled = true;
-
-      const baseNote = document.getElementById('tr-notes').value.trim();
-      const noteSuffix = baseNote ? ` - ${baseNote}` : "";
-
-      try {
-        if (isFuture) {
-          const stagedNote = `Account transfer (${fromAcct} -> ${toAcct})${noteSuffix}`;
-          await postPayload({ date: dateVal, payee: outPayee, account: fromAcct, envelope: "Transfer", amount: -amount, notes: stagedNote, pending: isPending, transferTo: toAcct });
-          rawFutureTransactions.push({ futureRowNum: null, date: dateVal, envelope: "Transfer", account: fromAcct, payee: outPayee, notes: stagedNote, amount: -amount, pending: isPending, transferTo: toAcct });
-          saveLocalSnapshot();
-          markAllTabsDirty();
-          showToast(`✓ Staged transfer for ${dateVal}`);
-        } else {
-          await postPayload({ date: dateVal, payee: outPayee, account: fromAcct, envelope: "Transfer", amount: -amount, notes: `Account transfer outflow (${fromAcct} -> ${toAcct})${noteSuffix}`, pending: isPending });
-          await postPayload({ date: dateVal, payee: `Transfer from ${fromAcct}`, account: toAcct, envelope: "Transfer", amount: amount, notes: `Account transfer inflow (${fromAcct} -> ${toAcct})${noteSuffix}`, pending: isPending });
-          showToast(`✓ Transferred $${amount.toFixed(2)} (${fromAcct} → ${toAcct})`);
-        }
-        document.getElementById('transfer-form').reset();
-        document.getElementById('tr-pending').checked = true;
-        initDate();
-        setEntryMode('expense');
-        switchNav('accounts', document.getElementById('nav-accounts'));
-        setTimeout(fetchSheetData, 2800);
-      } catch (err) {
-        alert("Error executing transfer: " + err);
-      } finally {
-        btn.innerText = "Execute 2-Sided Transfer";
-        btn.disabled = false;
-      }
-    }
-
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.innerText = msg;
-      t.style.display = 'block';
-      setTimeout(() => { t.style.display = 'none'; }, 2400);
-    }
-
-    function handleIncomingUrlParams() {
-      const params = new URLSearchParams(window.location.search);
-      const tab = params.get("tab");
-      const mode = params.get("mode");
-      const sharedTitle = params.get("shared_title") || "";
-      const sharedText = params.get("shared_text") || "";
-      const combinedShare = `${sharedTitle} ${sharedText}`.trim();
-
-      if (tab === "log" || combinedShare) {
-        switchNav("log", document.getElementById("nav-log"));
-        if (mode === "income" || mode === "transfer" || mode === "expense") setEntryMode(mode);
-      }
-
-      if (combinedShare) {
-        setEntryMode("expense");
-        const amtMatch = combinedShare.match(/\$\s*([0-9,]+\.\d{2})/) || combinedShare.match(/\b([0-9]+\.\d{2})\b/);
-        if (amtMatch) document.getElementById("tx-amount").value = parseFloat(amtMatch[1].replace(/,/g, "")).toFixed(2);
-        const lowerShare = combinedShare.toLowerCase();
-        if (lowerShare.includes("usaa")) document.getElementById("tx-account").value = "USAA Credit Card";
-        else if (lowerShare.includes("chase")) document.getElementById("tx-account").value = "Chase";
-        else if (lowerShare.includes("amex") || lowerShare.includes("american express")) document.getElementById("tx-account").value = "American Express";
-        else if (lowerShare.includes("discover")) document.getElementById("tx-account").value = "Discover";
-        const merchantMatch = combinedShare.match(/\b(?:at|to)\s+([A-Za-z0-9&'\- ]{2,30})/i);
-        const cleanMerchant = merchantMatch ? merchantMatch[1].trim() : combinedShare.slice(0, 40).trim();
-        if (cleanMerchant) { document.getElementById("tx-payee").value = cleanMerchant; autoMatchEnvelope(cleanMerchant); }
-        document.getElementById("tx-notes").value = combinedShare.slice(0, 80);
-        showToast("✓ Pre-filled from Android Share");
-      }
-
-      if (window.location.search) window.history.replaceState({}, document.title, window.location.pathname);
-    }
-
-    document.addEventListener('click', (e) => {
-      const group = document.getElementById('payee-field-group');
-      if (group && !group.contains(e.target)) closePayeeAutocomplete();
-    });
-
-    window.addEventListener('online', flushOfflineQueue);
-    window.addEventListener('DOMContentLoaded', async () => {
-      if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
-      initDate();
-      initTrendsDates();
-      onEnvelopeSelected(document.getElementById('tx-envelope').value);
-      const hasLocal = loadLocalSnapshot();
-      if (!hasLocal) {
-        const hasStatic = await loadStaticGitHubSnapshot();
-        if (!hasStatic) renderUpcomingTiles();
-      }
-      handleIncomingUrlParams();
-      fetchSheetData();
-    });
-  </script>
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>
