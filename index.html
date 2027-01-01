@@ -176,29 +176,37 @@
 
     <!-- VIEW 1: ENVELOPES -->
     <div id="view-dashboard" class="view-panel">
-      <div class="upcoming-strip-label"><span>Next 4 Scheduled Transactions</span><span style="color:var(--text-dim);">Next Rotation</span></div>
+      <div class="calm-status-line" id="calm-status-line">Connecting to your budget...</div>
+      <div class="upcoming-strip-label"><span>Next 4 Coming Up</span><span style="color:var(--text-dim);">Upcoming</span></div>
       <div class="upcoming-grid" id="upcoming-tiles-container"></div>
       <div class="kpi-grid">
-        <div class="kpi-card featured"><div class="kpi-label">Safe to Spend Per Day</div><div class="kpi-val" id="kpi-daily" style="color:var(--accent);">$0.00<span style="font-size:0.72rem; font-weight:500; color:var(--text-muted);">/day</span></div></div>
-        <div class="kpi-card"><div class="kpi-label">Remaining to Spend</div><div class="kpi-val" id="kpi-remaining">$0.00</div></div>
-        <div class="kpi-card"><div class="kpi-label">Days in Cycle</div><div class="kpi-val" id="kpi-days" style="color:var(--warning);">--</div></div>
+        <div class="kpi-card featured"><div class="kpi-label">Safe to Spend / Day</div><div class="kpi-val" id="kpi-daily" style="color:var(--accent);">$0.00<span style="font-size:0.72rem; font-weight:500; color:var(--text-muted);">/day</span></div></div>
+        <div class="kpi-card"><div class="kpi-label">Everyday Left</div><div class="kpi-val" id="kpi-remaining">$0.00</div></div>
+        <div class="kpi-card"><div class="kpi-label">Days Left</div><div class="kpi-val" id="kpi-days" style="color:var(--warning);">--</div></div>
       </div>
       <div class="panel">
-        <div class="panel-header"><span class="panel-title">All Envelopes</span><span style="font-size:0.72rem; color:var(--text-muted);">Tick = month pace • Tap Move/Cover to reallocate</span></div>
+        <div class="panel-header"><span class="panel-title">Everyday Spending</span><span style="font-size:0.72rem; color:var(--text-muted);">Line = month pace • Tap Move/Cover</span></div>
         <div id="envelopes-container"></div>
+        <details class="collapsible-section" id="fixed-envelopes-details" style="display:none;">
+          <summary>
+            <span>Fixed Bills &amp; Set-Aside</span>
+            <span class="summary-sub" id="fixed-envelopes-summary">Tap to view</span>
+          </summary>
+          <div class="collapsible-body" id="fixed-envelopes-container"></div>
+        </details>
       </div>
     </div>
 
     <!-- VIEW 2: ENVELOPE DETAIL -->
     <div id="view-detail" class="view-panel" style="display:none;">
-      <div class="detail-nav"><button type="button" class="back-btn" id="btn-detail-back">← Back</button><h2 style="font-size:1.05rem; font-weight:700;" id="detail-env-title">Envelope Details</h2></div>
+      <div class="detail-nav"><button type="button" class="back-btn" id="btn-detail-back">← Back</button><h2 style="font-size:1.05rem; font-weight:700;" id="detail-env-title">Category Details</h2></div>
       <div class="kpi-grid">
-        <div class="kpi-card featured"><div class="kpi-label">Remaining Balance</div><div class="kpi-val" id="detail-remaining" style="color:var(--accent);">$0.00</div></div>
-        <div class="kpi-card"><div class="kpi-label">Monthly Target</div><div class="kpi-val" id="detail-target">$0.00</div></div>
-        <div class="kpi-card"><div class="kpi-label">This Month Spent</div><div class="kpi-val" id="detail-spent" style="color:var(--negative);">$0.00</div></div>
+        <div class="kpi-card featured"><div class="kpi-label">Left to Spend</div><div class="kpi-val" id="detail-remaining" style="color:var(--accent);">$0.00</div></div>
+        <div class="kpi-card"><div class="kpi-label">Monthly Budget</div><div class="kpi-val" id="detail-target">$0.00</div></div>
+        <div class="kpi-card"><div class="kpi-label">Spent This Month</div><div class="kpi-val" id="detail-spent" style="color:var(--negative);">$0.00</div></div>
       </div>
       <div class="panel">
-        <div class="panel-header"><span class="panel-title">Transaction History</span><span style="font-size:0.74rem; color:var(--text-muted);">Upcoming &amp; Recent</span></div>
+        <div class="panel-header"><span class="panel-title">Recent Activity</span><span style="font-size:0.74rem; color:var(--text-muted);">Upcoming &amp; Recent</span></div>
         <div id="detail-tx-container"></div>
       </div>
     </div>
@@ -207,19 +215,24 @@
     <div id="view-transactions" class="view-panel" style="display:none;">
       <div class="panel">
         <div class="panel-header">
-          <div><span class="panel-title">Transaction History</span><span id="tx-summary-tag" style="font-size:0.72rem; color:var(--text-muted); margin-left:6px;"></span></div>
+          <div><span class="panel-title">History</span><span id="tx-summary-tag" style="font-size:0.72rem; color:var(--text-muted); margin-left:6px;"></span></div>
           <div class="panel-action-row">
-            <button type="button" class="link-btn" id="btn-filter-pending">Pending Only</button>
             <button type="button" class="link-btn" id="btn-export-csv">CSV</button>
             <button type="button" class="link-btn" id="btn-filter-reset">Reset</button>
           </div>
         </div>
-        <input type="text" class="search-input" id="filter-payee" placeholder="Search payee or notes..." />
-        <div class="filter-controls">
-          <div><label style="font-size:0.7rem; color:var(--text-muted); display:block; margin-bottom:4px; font-weight:700; text-transform:uppercase;">Filter by Envelope:</label><select id="filter-envelope"><option value="ALL">All Envelopes</option></select></div>
-          <div><label style="font-size:0.7rem; color:var(--text-muted); display:block; margin-bottom:4px; font-weight:700; text-transform:uppercase;">Filter by Account:</label><select id="filter-account"><option value="ALL">All Accounts</option></select></div>
+        <input type="text" class="search-input" id="filter-payee" placeholder="Search place or note..." />
+        <div class="quick-filter-row">
+          <button type="button" class="quick-pill" data-quick-filter="WEEK">This Week</button>
+          <button type="button" class="quick-pill" id="btn-filter-pending" data-quick-filter="PENDING">Needs Clearing</button>
+          <button type="button" class="quick-pill" data-quick-filter="BIG">Over $100</button>
+          <button type="button" class="quick-pill" data-quick-filter="INCOME">Income</button>
         </div>
-        <div style="font-size:0.7rem; color:var(--text-muted); margin-bottom:10px;">Solid Teal = Cleared • Dashed Amber = Pending • Dashed Blue = Scheduled</div>
+        <div class="filter-controls">
+          <div><label style="font-size:0.7rem; color:var(--text-muted); display:block; margin-bottom:4px; font-weight:700; text-transform:uppercase;">Category:</label><select id="filter-envelope"><option value="ALL">All Categories</option></select></div>
+          <div><label style="font-size:0.7rem; color:var(--text-muted); display:block; margin-bottom:4px; font-weight:700; text-transform:uppercase;">Account:</label><select id="filter-account"><option value="ALL">All Accounts</option></select></div>
+        </div>
+        <div style="font-size:0.7rem; color:var(--text-muted); margin-bottom:10px;">Solid = Posted • Dashed Amber = Pending • Dashed Blue = Scheduled</div>
         <div id="master-tx-container"></div>
         <div class="chunk-actions-box" id="history-chunk-footer" style="display:none;">
           <button type="button" class="btn-load-more" id="btn-load-more-months">Show 3 More Months</button>
@@ -228,62 +241,67 @@
       </div>
     </div>
 
-    <!-- VIEW 4: ACCOUNTS, CASH-FLOW TROUGH & DEBT SIMULATOR -->
+    <!-- VIEW 4: ACCOUNTS, COLLAPSIBLE FORECAST & DEBT SIMULATOR -->
     <div id="view-accounts" class="view-panel" style="display:none;">
       <div class="panel">
         <div class="panel-header">
-          <span class="panel-title">Master Account Balances</span>
+          <span class="panel-title">Accounts</span>
           <div class="panel-action-row">
-            <button type="button" class="link-btn" id="btn-open-reconcile">Reconcile</button>
+            <button type="button" class="link-btn" id="btn-open-reconcile">Check vs. Bank</button>
           </div>
         </div>
         <div id="debt-payoff-banner" class="debt-banner" style="display:none;"></div>
         <div id="accounts-container"></div>
+        <div id="savings-goal-container"></div>
       </div>
 
-      <div class="panel" id="checking-forecast-panel" style="display:none;">
-        <div class="panel-header">
-          <span class="panel-title">30-Day Checking Balance Forecast</span>
+      <details class="collapsible-section panel-collapsible" id="checking-forecast-panel" style="display:none;">
+        <summary>
+          <span>Next 30 Days Checking Balance</span>
           <span class="trough-pill" id="checking-trough-pill">Lowest: —</span>
+        </summary>
+        <div class="collapsible-body">
+          <div class="chart-wrapper debt-chart"><canvas id="checking-forecast-canvas"></canvas></div>
         </div>
-        <div class="chart-wrapper debt-chart"><canvas id="checking-forecast-canvas"></canvas></div>
-      </div>
+      </details>
 
-      <div class="panel" id="debt-waterfall-panel" style="display:none;">
-        <div class="panel-header">
-          <span class="panel-title">Debt Payoff &amp; What-If Simulator</span>
-          <span style="font-size:0.72rem; color:var(--text-muted);">Live client-side preview</span>
-        </div>
-        <div class="sim-box">
-          <div class="sim-top-row">
-            <span style="font-size:0.76rem; font-weight:700;">Extra Payment: <strong id="sim-extra-label" style="color:var(--accent);">+$0/mo</strong></span>
-            <div class="sim-toggle">
-              <button type="button" class="active" id="btn-sim-avalanche">Avalanche</button>
-              <button type="button" id="btn-sim-snowball">Snowball</button>
+      <details class="collapsible-section panel-collapsible" id="debt-waterfall-panel" style="display:none;">
+        <summary>
+          <span>Debt Payoff Calculator</span>
+          <span class="summary-sub" id="debt-panel-summary">Tap to test extra payments</span>
+        </summary>
+        <div class="collapsible-body">
+          <div class="sim-box">
+            <div class="sim-top-row">
+              <span style="font-size:0.76rem; font-weight:700;">Extra Each Month: <strong id="sim-extra-label" style="color:var(--accent);">+$0/mo</strong></span>
+              <div class="sim-toggle">
+                <button type="button" class="active" id="btn-sim-avalanche" title="Put extra toward highest interest rate first">Save Most Interest</button>
+                <button type="button" id="btn-sim-snowball" title="Put extra toward smallest balance first">Smallest First</button>
+              </div>
+            </div>
+            <input type="range" min="0" max="1000" step="25" value="0" class="sim-slider" id="sim-extra-slider" />
+            <div class="sim-stats">
+              <div class="sim-stat"><span>Debt-Free In</span><strong id="sim-payoff-months">—</strong></div>
+              <div class="sim-stat"><span>Time Saved</span><strong id="sim-months-saved" style="color:var(--positive);">0 mo</strong></div>
+              <div class="sim-stat"><span>Interest Saved</span><strong id="sim-interest-saved" style="color:var(--positive);">$0</strong></div>
             </div>
           </div>
-          <input type="range" min="0" max="1000" step="25" value="0" class="sim-slider" id="sim-extra-slider" />
-          <div class="sim-stats">
-            <div class="sim-stat"><span>Payoff In</span><strong id="sim-payoff-months">—</strong></div>
-            <div class="sim-stat"><span>Months Saved</span><strong id="sim-months-saved" style="color:var(--positive);">0 mo</strong></div>
-            <div class="sim-stat"><span>Interest Avoided</span><strong id="sim-interest-saved" style="color:var(--positive);">$0</strong></div>
-          </div>
+          <div class="chart-wrapper debt-chart"><canvas id="debt-canvas"></canvas></div>
+          <div class="debt-grid" id="debt-accounts-grid"></div>
         </div>
-        <div class="chart-wrapper debt-chart"><canvas id="debt-canvas"></canvas></div>
-        <div class="debt-grid" id="debt-accounts-grid"></div>
-      </div>
+      </details>
     </div>
 
-    <!-- VIEW 5: BILLS & ANNUAL SINKING FUND -->
+    <!-- VIEW 5: BILLS & YEARLY SET-ASIDE -->
     <div id="view-bills" class="view-panel" style="display:none;">
       <div class="kpi-grid">
-        <div class="kpi-card featured"><div class="kpi-label">Month Bills Cleared</div><div class="kpi-val" id="bills-kpi-cleared" style="color:var(--positive);">$0.00</div></div>
-        <div class="kpi-card"><div class="kpi-label">Still Scheduled</div><div class="kpi-val" id="bills-kpi-pending">$0.00</div></div>
-        <div class="kpi-card"><div class="kpi-label">True Monthly Cost</div><div class="kpi-val" id="bills-kpi-total">$0.00</div></div>
+        <div class="kpi-card featured"><div class="kpi-label">Paid This Month</div><div class="kpi-val" id="bills-kpi-cleared" style="color:var(--positive);">$0.00</div></div>
+        <div class="kpi-card"><div class="kpi-label">Coming Up</div><div class="kpi-val" id="bills-kpi-pending">$0.00</div></div>
+        <div class="kpi-card"><div class="kpi-label">Monthly + Yearly Share</div><div class="kpi-val" id="bills-kpi-total">$0.00</div></div>
       </div>
       <div id="bill-alerts-banner" class="bill-alert-banner" style="display:none;"></div>
       <div class="panel">
-        <div class="panel-header"><span class="panel-title">Committed Bills &amp; Sinking Fund</span><span id="bills-month-tag" style="font-size:0.74rem; color:var(--text-muted);">Current Cycle</span></div>
+        <div class="panel-header"><span class="panel-title">Bills &amp; Yearly Set-Aside</span><span id="bills-month-tag" style="font-size:0.74rem; color:var(--text-muted);">This Month</span></div>
         <div id="bills-dynamic-container"></div>
       </div>
     </div>

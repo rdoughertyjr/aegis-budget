@@ -9,7 +9,7 @@ import {
   formatPayoffLabel,
   showToast
 } from "./utils.js";
-import { getSplitPresets, deleteSplitPreset } from "./storage.js";
+import { getSplitPresets, deleteSplitPreset, getSavingsGoal, saveSavingsGoal } from "./storage.js";
 import { state, ENVELOPE_TONES } from "./state.js";
 import {
   drawDebtTimelineChart,
@@ -183,8 +183,13 @@ export function renderUpcomingTiles() {
 
 export function renderDashboard(onOpenEnvelope, onMoveMoney) {
   const container = document.getElementById("envelopes-container");
+  const fixedContainer = document.getElementById("fixed-envelopes-container");
+  const fixedDetails = document.getElementById("fixed-envelopes-details");
+  const fixedSummary = document.getElementById("fixed-envelopes-summary");
+  const statusLine = document.getElementById("calm-status-line");
   if (!container) return;
   container.innerHTML = "";
+  if (fixedContainer) fixedContainer.innerHTML = "";
 
   const now = new Date();
   const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
@@ -193,16 +198,27 @@ export function renderDashboard(onOpenEnvelope, onMoveMoney) {
   document.getElementById("kpi-days").innerText = `${daysLeft} days left`;
 
   const fixedEnvelopes = new Set(state.rawBills.map((b) => String(b.envelope || "").toLowerCase().trim()).filter(Boolean));
+  const fixedExtraNames = new Set(["rent", "insurance", "phones", "utilities", "streaming/subscriptions", "usaa debt loan", "interest charge", "housing", "streaming"]);
   let totalVarRemaining = 0;
+  let overCount = 0;
+  let fastCount = 0;
+  let firstOverName = "";
+  let firstFastName = "";
+  let fixedCount = 0;
   let toneIdx = 0;
 
   if (state.rawEnvelopes.length === 0) {
-    container.innerHTML = `<p class="empty-state">No envelopes loaded yet. Connect your Google Sheet or try Demo Mode from Settings.</p>`;
+    container.innerHTML = `<p class="empty-state">No categories loaded yet. Connect your Google Sheet or try Demo Mode from Settings.</p>`;
+    if (fixedDetails) fixedDetails.style.display = "none";
+    if (statusLine) {
+      statusLine.className = "calm-status-line";
+      statusLine.innerText = "Connect your Google Sheet (or try Demo Mode) to see how your month is going.";
+    }
+    return;
   }
 
-  state.rawEnvelopes.forEach((env) => {
+  function buildCard(env, isFixed) {
     const cat = String(env.category || "").trim();
-    if (!cat) return;
     const spent = Math.abs(parseFloat(env.spent) || 0);
     const target = parseFloat(env.target) || 0;
     const remaining = target - spent;
@@ -210,14 +226,19 @@ export function renderDashboard(onOpenEnvelope, onMoveMoney) {
     const rawPctLeft = target > 0 ? Math.round((remaining / target) * 100) : 0;
     const barPct = Math.max(0, Math.min(100, rawPctLeft));
     const dailyBurn = remaining > 0 ? (remaining / daysLeft).toFixed(2) : "0.00";
-    if (!fixedEnvelopes.has(cat.toLowerCase()) && target > 0) totalVarRemaining += Math.max(0, remaining);
-
     const isOver = remaining < 0;
+
+    if (!isFixed && target > 0) {
+      totalVarRemaining += Math.max(0, remaining);
+      if (isOver) { overCount++; if (!firstOverName) firstOverName = cat; }
+      else if (spentPct > monthElapsedPct + 12) { fastCount++; if (!firstFastName) firstFastName = cat; }
+    }
+
     const tone = ENVELOPE_TONES[toneIdx % ENVELOPE_TONES.length];
     toneIdx++;
     const barColor = isOver ? "#c96f7b" : rawPctLeft < 20 ? "#c9974c" : tone.bar;
     const paceLeftPct = Math.max(2, Math.min(98, 100 - monthElapsedPct));
-    const paceNote = isOver ? "Limit reached" : (spentPct > monthElapsedPct + 12 ? "Ahead of pace" : `$${dailyBurn}/day target`);
+    const paceNote = isOver ? "Over budget" : (spentPct > monthElapsedPct + 12 ? "Spending a bit fast" : `$${dailyBurn}/day left`);
 
     const div = document.createElement("div");
     div.className = `envelope-row ${isOver ? "env-tone-rose" : tone.cls}`;
@@ -229,12 +250,12 @@ export function renderDashboard(onOpenEnvelope, onMoveMoney) {
           <strong style="color:var(--text);">${formatMoney(spent)}</strong> of ${formatMoney(target)} (${remaining < 0 ? "-" : ""}${formatMoney(remaining)} left)
         </span>
       </div>
-      <div class="track" title="Vertical tick = ${100 - monthElapsedPct}% target remaining for day ${now.getDate()}">
+      <div class="track" title="Line shows ${100 - monthElapsedPct}% typical left on day ${now.getDate()}">
         <div class="fill" style="width:${barPct}%; background:${barColor};"></div>
         <div class="pace-marker" style="left:${paceLeftPct}%;"></div>
       </div>
       <div class="env-card-footer">
-        <span style="font-size:0.72rem; color:${isOver ? "var(--negative)" : "var(--text-muted)"}; font-weight:600;">${isOver ? `${rawPctLeft}%` : `${rawPctLeft}% Left`} • <span style="font-weight:500;">${escapeHtml(paceNote)}</span></span>
+        <span style="font-size:0.72rem; color:${isOver ? "var(--negative)" : "var(--text-muted)"}; font-weight:600;">${isOver ? `${rawPctLeft}%` : `${rawPctLeft}% left`} • <span style="font-weight:500;">${escapeHtml(paceNote)}</span></span>
       </div>
     `;
     if (isOver || (remaining > 0 && target > 0)) {
@@ -245,11 +266,44 @@ export function renderDashboard(onOpenEnvelope, onMoveMoney) {
       mvBtn.onclick = (ev) => { ev.stopPropagation(); onMoveMoney(cat); };
       div.querySelector(".env-card-footer").appendChild(mvBtn);
     }
-    container.appendChild(div);
+    return div;
+  }
+
+  state.rawEnvelopes.forEach((env) => {
+    const cat = String(env.category || "").trim();
+    if (!cat) return;
+    const low = cat.toLowerCase();
+    const isFixed = fixedEnvelopes.has(low) || fixedExtraNames.has(low);
+    const card = buildCard(env, isFixed);
+    if (isFixed && fixedContainer) {
+      fixedContainer.appendChild(card);
+      fixedCount++;
+    } else {
+      container.appendChild(card);
+    }
   });
 
+  if (fixedDetails && fixedSummary) {
+    fixedDetails.style.display = fixedCount > 0 ? "block" : "none";
+    fixedSummary.innerText = `${fixedCount} ${fixedCount === 1 ? "category" : "categories"} — tap to view`;
+  }
+
+  const dailySafe = totalVarRemaining / daysLeft;
   document.getElementById("kpi-remaining").innerText = formatMoney(totalVarRemaining);
-  document.getElementById("kpi-daily").innerHTML = `${formatMoney(totalVarRemaining / daysLeft)}<span style="font-size:0.72rem; font-weight:500; color:var(--text-muted);">/day</span>`;
+  document.getElementById("kpi-daily").innerHTML = `${formatMoney(dailySafe)}<span style="font-size:0.72rem; font-weight:500; color:var(--text-muted);">/day</span>`;
+
+  if (statusLine) {
+    if (overCount > 0) {
+      statusLine.className = "calm-status-line alert";
+      statusLine.innerText = `${overCount === 1 ? `${firstOverName} is` : `${overCount} categories are`} over budget — tap Cover to balance it with money from another category.`;
+    } else if (fastCount > 0) {
+      statusLine.className = "calm-status-line caution";
+      statusLine.innerText = `Mostly on track — ${firstFastName} is spending a bit fast. You still have ${formatMoney(dailySafe)}/day for everyday spending.`;
+    } else {
+      statusLine.className = "calm-status-line";
+      statusLine.innerText = `You're on track — ${formatMoney(dailySafe)}/day left across your everyday categories.`;
+    }
+  }
 }
 
 export function renderAccounts(onFilterByAccount) {
@@ -270,7 +324,7 @@ export function renderAccounts(onFilterByAccount) {
     bannerEl.innerHTML = `
       <div><span style="color:var(--text-muted); font-size:0.66rem; text-transform:uppercase; font-weight:700; display:block;">Total Debt</span><strong style="font-size:1rem; color:var(--negative);">-${formatMoney(ds.totalDebt)}</strong></div>
       <div><span style="color:var(--text-muted); font-size:0.66rem; text-transform:uppercase; font-weight:700; display:block;">Debt-Free Target</span><strong style="font-size:0.94rem; color:var(--accent);">${escapeHtml(payoffClean)}</strong></div>
-      ${ds.adbInterestThisCycle > 0 ? `<div><span style="color:var(--text-muted); font-size:0.66rem; text-transform:uppercase; font-weight:700; display:block;">Est. ADB Interest</span><strong style="font-size:0.94rem; color:var(--warning);">${formatMoney(ds.adbInterestThisCycle)}</strong></div>` : ""}
+      ${ds.adbInterestThisCycle > 0 ? `<div><span style="color:var(--text-muted); font-size:0.66rem; text-transform:uppercase; font-weight:700; display:block;">Est. Interest</span><strong style="font-size:0.94rem; color:var(--warning);">${formatMoney(ds.adbInterestThisCycle)}</strong></div>` : ""}
       ${retireClean ? `<div><span style="color:var(--text-muted); font-size:0.66rem; text-transform:uppercase; font-weight:700; display:block;">Horizon</span><strong style="font-size:0.94rem; color:var(--positive);">${escapeHtml(retireClean)}</strong></div>` : ""}
     `;
   } else if (bannerEl) {
@@ -305,7 +359,7 @@ export function renderAccounts(onFilterByAccount) {
         const uColor = pct >= 30 ? "#c96f7b" : pct >= 10 ? "#c9974c" : "#6b9e78";
         utilHtml = `
           <div class="util-wrap">
-            <div class="util-meta"><span>Utilization: <strong>${pct}%</strong></span><span>Limit: ${formatMoney(acct.limit)}</span></div>
+            <div class="util-meta"><span>Card Space Used: <strong>${pct}%</strong></span><span>Limit: ${formatMoney(acct.limit)}</span></div>
             <div class="util-track"><div class="util-fill" style="width:${pct}%; background:${uColor};"></div></div>
           </div>`;
       }
@@ -324,8 +378,8 @@ export function renderAccounts(onFilterByAccount) {
           <div class="acct-balances">
             <span class="acct-amt" style="color:${isNeg ? "var(--text)" : "var(--positive)"}">${isNeg ? "-" : ""}${formatMoney(budgetBal)}</span>
             ${hasPending
-              ? `<span class="acct-cleared-line">Cleared: ${isNeg ? "-" : ""}${formatMoney(clearedBal)} • <span class="acct-pending-pill">${formatMoney(pendingSigned)} pending</span></span>`
-              : `<span class="acct-cleared-line" style="color:var(--text-dim);">Bank Cleared: matches budget</span>`}
+              ? `<span class="acct-cleared-line">Posted at Bank: ${isNeg ? "-" : ""}${formatMoney(clearedBal)} • <span class="acct-pending-pill">${formatMoney(pendingSigned)} pending</span></span>`
+              : `<span class="acct-cleared-line" style="color:var(--text-dim);">Posted at bank: matches</span>`}
           </div>
         </div>
         ${utilHtml}
@@ -339,14 +393,42 @@ export function renderAccounts(onFilterByAccount) {
       uBar.className = "util-wrap";
       uBar.style.marginTop = "4px";
       uBar.innerHTML = `
-        <div class="util-meta"><span><strong>Total Revolving Utilization:</strong> ${totPct}%</span><span>${formatMoney(totalCcBal)} / ${formatMoney(totalCcLimit)}</span></div>
+        <div class="util-meta"><span><strong>Credit Card Space Used:</strong> ${totPct}%</span><span>${formatMoney(totalCcBal)} / ${formatMoney(totalCcLimit)}</span></div>
         <div class="util-track"><div class="util-fill" style="width:${Math.min(100, totPct)}%; background:${totPct >= 30 ? "#c96f7b" : totPct >= 10 ? "#c9974c" : "#6b9e78"};"></div></div>
       `;
       container.appendChild(uBar);
     }
   }
 
-  // 30-Day Checking Trough Forecast
+  // Personal Savings Goal mini-bar
+  const goalBox = document.getElementById("savings-goal-container");
+  if (goalBox) {
+    const savAcct = state.rawAccounts.find((a) => (a.type || "").toLowerCase().includes("saving") || (a.name || "").toLowerCase().includes("saving"));
+    if (savAcct) {
+      const goal = getSavingsGoal();
+      const bal = Math.max(0, parseFloat(savAcct.balance) || 0);
+      const pct = Math.min(100, Math.round((bal / goal.target) * 100));
+      goalBox.innerHTML = `
+        <div class="goal-card" id="btn-edit-savings-goal" title="Tap to edit savings goal">
+          <div class="goal-top"><strong>${escapeHtml(goal.label)}</strong><span style="color:var(--positive); font-weight:700;">${pct}% there</span></div>
+          <div class="track"><div class="fill" style="width:${pct}%; background:#6b9e78;"></div></div>
+          <div class="goal-sub"><span>${formatMoney(bal)} saved</span><span>Goal: ${formatMoney(goal.target)} (tap to edit)</span></div>
+        </div>
+      `;
+      goalBox.querySelector("#btn-edit-savings-goal")?.addEventListener("click", () => {
+        const nextLabel = window.prompt("Savings goal name:", goal.label);
+        if (nextLabel === null) return;
+        const nextTarget = parseFloat(window.prompt("Goal target amount ($):", String(goal.target)));
+        if (isNaN(nextTarget) || nextTarget <= 0) return;
+        saveSavingsGoal({ label: nextLabel, target: nextTarget });
+        renderAccounts(onFilterByAccount);
+      });
+    } else {
+      goalBox.innerHTML = "";
+    }
+  }
+
+  // Next 30 Days Checking Balance (collapsible)
   const checkingAcct = state.rawAccounts.find((a) => (a.type || "").toLowerCase().includes("checking"));
   if (cfPanel && checkingAcct) {
     cfPanel.style.display = "block";
@@ -370,15 +452,20 @@ export function renderAccounts(onFilterByAccount) {
       troughEl.className = minBal < 250 ? "trough-pill warn" : "trough-pill";
       troughEl.innerText = `Lowest: ${formatMoney(minBal)} on ${minLabel}`;
     }
-    drawCheckingForecastChart(points);
+    state._lastCheckingPoints = points;
+    if (cfPanel.open) drawCheckingForecastChart(points);
   } else if (cfPanel) {
     cfPanel.style.display = "none";
   }
 
-  // Debt Payoff Waterfall + What-If Simulator
+  // Debt Payoff Calculator (collapsible)
   if (debtPanel && debtGrid) {
     const hasDebtData = state.rawDebtAccounts.length > 0 || state.rawDebtTimeline.length > 0;
     debtPanel.style.display = hasDebtData ? "block" : "none";
+    const sumEl = document.getElementById("debt-panel-summary");
+    if (sumEl && ds) {
+      sumEl.innerText = `${formatPayoffLabel(ds.targetPayoffLabel) || "Debt plan"} — tap to test extra payments`;
+    }
     if (hasDebtData) {
       refreshDebtSimulatorUI();
       debtGrid.innerHTML = "";
@@ -500,7 +587,7 @@ export function renderBillsChecklist(onPayManualBill) {
     const totalFunded = state.rawAnnualSubs.reduce((s, a) => s + (parseFloat(a.fundedSoFar) || 0), 0);
     const annDiv = document.createElement("div");
     annDiv.className = "bill-group";
-    annDiv.innerHTML = `<div class="bill-group-header"><span>Annual Subscriptions Sinking Fund</span><span>${formatMoney(annTotal)}/yr (~${formatMoney(monthlySinking)}/mo)</span></div>`;
+    annDiv.innerHTML = `<div class="bill-group-header"><span>Yearly Bills Set-Aside</span><span>${formatMoney(annTotal)}/yr (~${formatMoney(monthlySinking)}/mo)</span></div>`;
     state.rawAnnualSubs.forEach((ann) => {
       const mLabel = MONTH_LONG[(parseInt(ann.month, 10) || 1) - 1] || "";
       const funded = parseFloat(ann.fundedSoFar) || 0;
@@ -516,7 +603,7 @@ export function renderBillsChecklist(onPayManualBill) {
           <div><strong>${escapeHtml(ann.payee)}</strong>${soonBadge}<div style="font-size:0.7rem;color:var(--text-muted);">${escapeHtml(mLabel)} ${escapeHtml(ann.day)}${ann.account ? ` • ${escapeHtml(ann.account)}` : ""}</div></div>
           <span style="font-weight:700; font-variant-numeric:tabular-nums;">${formatMoney(ann.cost)}</span>
         </div>
-        ${funded > 0 ? `<div class="util-wrap"><div class="util-meta"><span>Spoken-for reserve: ${formatMoney(funded)}</span><span>${pct}% funded</span></div><div class="util-track"><div class="util-fill" style="width:${pct}%; background:#579692;"></div></div></div>` : ""}
+        ${funded > 0 ? `<div class="util-wrap"><div class="util-meta"><span>Set aside so far: ${formatMoney(funded)}</span><span>${pct}% saved</span></div><div class="util-track"><div class="util-fill" style="width:${pct}%; background:#579692;"></div></div></div>` : ""}
       `;
       annDiv.appendChild(itemDiv);
     });
@@ -524,7 +611,7 @@ export function renderBillsChecklist(onPayManualBill) {
       const sumDiv = document.createElement("div");
       sumDiv.className = "bill-item";
       sumDiv.style.background = "var(--teal-soft)";
-      sumDiv.innerHTML = `<span><strong>Total Spoken-For Annual Reserve</strong></span><strong>${formatMoney(totalFunded)}</strong>`;
+      sumDiv.innerHTML = `<span><strong>Total Set Aside for Yearly Bills</strong></span><strong>${formatMoney(totalFunded)}</strong>`;
       annDiv.appendChild(sumDiv);
     }
     container.appendChild(annDiv);
@@ -578,7 +665,10 @@ export function renderHistory({ onTogglePending, onEditTx, onDeleteTx, onDeleteF
     }
   }
 
-  let upcoming = state.pendingOnlyFilter ? [] : getNextRotationEvents().filter((ev) => {
+  const qf = state.historyQuickFilter || "NONE";
+  const weekAgo = toIsoDate(new Date(Date.now() - 7 * 86400000));
+
+  let upcoming = (state.pendingOnlyFilter || qf !== "NONE") ? [] : getNextRotationEvents().filter((ev) => {
     const okEnv = envFilter === "ALL" || (ev.envelope || "").toLowerCase() === envFilter.toLowerCase();
     const okAcct = acctFilter === "ALL" || (ev.account || "").toLowerCase() === acctFilter.toLowerCase();
     const okPayee = !payeeSearch || (ev.payee || "").toLowerCase().includes(payeeSearch);
@@ -596,7 +686,7 @@ export function renderHistory({ onTogglePending, onEditTx, onDeleteTx, onDeleteF
   if (upcoming.length > 0) {
     const upH = document.createElement("div");
     upH.className = "month-header";
-    upH.innerHTML = `<span>Next Scheduled Rotation (${upcoming.length})</span>`;
+    upH.innerHTML = `<span>Coming Up Next (${upcoming.length})</span>`;
     container.appendChild(upH);
     upcoming.forEach((ev) => {
       const amt = parseFloat(ev.amount) || 0;
@@ -617,7 +707,11 @@ export function renderHistory({ onTogglePending, onEditTx, onDeleteTx, onDeleteF
   }
 
   const filtered = state.rawTransactions.filter((t) => {
-    if (state.pendingOnlyFilter && !t.pending) return false;
+    if ((state.pendingOnlyFilter || qf === "PENDING") && !t.pending) return false;
+    if (qf === "WEEK" && (!t.date || t.date < weekAgo)) return false;
+    const amt = parseFloat(t.amount) || 0;
+    if (qf === "BIG" && Math.abs(amt) < 100) return false;
+    if (qf === "INCOME" && amt <= 0) return false;
     const okEnv = envFilter === "ALL" || (t.envelope || "").toLowerCase() === envFilter.toLowerCase();
     const okAcct = acctFilter === "ALL" || (t.account || "").toLowerCase() === acctFilter.toLowerCase();
     const okPayee = !payeeSearch || (t.payee || "").toLowerCase().includes(payeeSearch) || (t.notes || "").toLowerCase().includes(payeeSearch);

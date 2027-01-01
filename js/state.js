@@ -31,6 +31,7 @@ export const state = {
   envelopeAccountRouting: {},
   isSplitMode: false,
   pendingOnlyFilter: false,
+  historyQuickFilter: "NONE",
   debtSimExtra: 0,
   debtSimStrategy: "avalanche",
   activeView: "dashboard",

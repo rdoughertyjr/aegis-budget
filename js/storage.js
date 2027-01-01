@@ -144,3 +144,19 @@ export function deleteSplitPreset(name) {
   localStorage.setItem(SPLIT_PRESETS_KEY, JSON.stringify(list));
   return list;
 }
+
+const SAVINGS_GOAL_KEY = "aegis_savings_goal_v1";
+
+export function getSavingsGoal() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SAVINGS_GOAL_KEY) || "null");
+    if (raw && raw.target > 0) return { label: String(raw.label || "Emergency Fund"), target: parseFloat(raw.target) };
+  } catch {}
+  return { label: "Emergency Fund", target: 10000 };
+}
+
+export function saveSavingsGoal({ label, target }) {
+  const clean = { label: String(label || "Emergency Fund").trim() || "Emergency Fund", target: Math.max(1, parseFloat(target) || 10000) };
+  localStorage.setItem(SAVINGS_GOAL_KEY, JSON.stringify(clean));
+  return clean;
+}

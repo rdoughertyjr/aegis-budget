@@ -147,8 +147,8 @@ export function renderReconcileItems() {
   const delta = hasBank ? (clearedBal - Math.abs(bankRaw) * (isLiab ? 1 : (bankRaw < 0 ? -1 : 1))) : null;
 
   deltaEl.innerHTML = `
-    <div class="modal-match-row"><span style="color:var(--text-muted);">Ledger Budget Balance:</span><strong>${isLiab ? "-" : ""}${formatMoney(budgetBal)}</strong></div>
-    <div class="modal-match-row"><span style="color:var(--text-muted);">Est. Bank Cleared (${pendingRows.length} pending):</span><strong>${isLiab ? "-" : ""}${formatMoney(clearedBal)}</strong></div>
+    <div class="modal-match-row"><span style="color:var(--text-muted);">Balance After Pending:</span><strong>${isLiab ? "-" : ""}${formatMoney(budgetBal)}</strong></div>
+    <div class="modal-match-row"><span style="color:var(--text-muted);">Posted at Bank (${pendingRows.length} pending):</span><strong>${isLiab ? "-" : ""}${formatMoney(clearedBal)}</strong></div>
     ${hasBank ? `<div class="modal-match-row"><span style="color:var(--text-muted);">Difference vs. Bank:</span><strong style="color:${Math.abs(delta) < 0.01 ? "var(--positive)" : "var(--negative)"};">${Math.abs(delta) < 0.01 ? "$0.00 (Matched!)" : `${delta < 0 ? "-" : "+"}${formatMoney(delta)}`}</strong></div>` : ""}
   `;
 

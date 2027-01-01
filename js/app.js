@@ -295,7 +295,7 @@ async function writeOrDemo(payload) {
 }
 
 const historyHandlers = {
-  onTogglePending: async (rowNum, isNowPending) => {
+  onTogglePending: async (rowNum, isNowPending, skipUndo = false) => {
     const tx = state.rawTransactions.find((t) => t.rowNum === rowNum);
     if (!tx) return;
     const prev = tx.pending;
@@ -303,7 +303,12 @@ const historyHandlers = {
     persistCurrentSnapshot(); state.dirtyTabs.accounts = true; renderHistory(historyHandlers);
     try {
       await writeOrDemo({ action: "togglePending", rowNum: tx.rowNum, payee: tx.payee, amount: tx.amount, pending: tx.pending });
-      if (!state.demoMode) showToast(tx.pending ? `Marked ${tx.payee} Pending` : `Cleared ${tx.payee}`);
+      if (!skipUndo) {
+        showToast(tx.pending ? `Marked ${tx.payee} pending` : `Cleared ${tx.payee}`, false, {
+          undoLabel: "Undo",
+          onUndo: () => historyHandlers.onTogglePending(rowNum, prev, true)
+        });
+      }
     } catch (err) {
       tx.pending = prev; renderHistory(historyHandlers);
       showToast(err.message || "Failed to update pending status", true);
@@ -313,13 +318,30 @@ const historyHandlers = {
   onDeleteTx: async (rowNum) => {
     const tx = state.rawTransactions.find((t) => t.rowNum === rowNum);
     if (!tx) return;
-    const ok = await showConfirmModal({ badge: "Delete Entry", title: "Remove Transaction?", body: "This permanently deletes this row from your Google Sheet and recalculates balances.", match: tx, yesText: "Yes, Delete Row", isDanger: true });
+    const snapshot = { ...tx };
+    const ok = await showConfirmModal({ badge: "Delete Entry", title: "Remove Transaction?", body: "This deletes this row from your Google Sheet (you'll have 5 seconds to Undo).", match: tx, yesText: "Yes, Delete Row", isDanger: true });
     if (!ok) return;
     try {
       await writeOrDemo({ action: "delete", rowNum: tx.rowNum, payee: tx.payee, amount: tx.amount });
       state.rawTransactions = state.rawTransactions.filter((t) => t.rowNum !== rowNum);
       persistCurrentSnapshot(); markAllTabsDirty(); renderHistory(historyHandlers);
-      if (!state.demoMode) { showToast(`Removed ${tx.payee}`); fetchSheetData(); }
+      showToast(`Removed ${snapshot.payee}`, false, {
+        undoLabel: "Undo",
+        onUndo: async () => {
+          state.rawTransactions.unshift(snapshot);
+          persistCurrentSnapshot(); markAllTabsDirty(); renderHistory(historyHandlers);
+          if (!state.demoMode) {
+            await writeOrDemo({
+              date: snapshot.date, payee: snapshot.payee, account: snapshot.account,
+              envelope: snapshot.envelope, amount: snapshot.amount,
+              notes: snapshot.notes || "Restored via Undo", pending: Boolean(snapshot.pending)
+            });
+            fetchSheetData();
+          }
+          showToast(`Restored ${snapshot.payee}`);
+        }
+      });
+      if (!state.demoMode) fetchSheetData();
     } catch (err) { showToast(err.message || "Error deleting row", true); }
   },
   onDeleteFuture: async (futureRowNum, payeeName) => {
@@ -339,20 +361,32 @@ async function submitMoveMoney(e) {
   const toEnvelope = document.getElementById("move-to-env").value;
   const amount = Math.round(Math.abs(parseFloat(document.getElementById("move-amount").value) || 0) * 100) / 100;
   if (!fromEnvelope || !toEnvelope || fromEnvelope === toEnvelope || amount <= 0) {
-    showToast("Choose two different envelopes and a positive amount", true);
+    showToast("Choose two different categories and a positive amount", true);
     return;
   }
   closeMoveMoneyModal();
-  try {
-    await writeOrDemo({ action: "moveMoney", fromEnvelope, toEnvelope, amount });
-    const fObj = state.rawEnvelopes.find((x) => x.category === fromEnvelope);
-    const tObj = state.rawEnvelopes.find((x) => x.category === toEnvelope);
-    if (fObj) fObj.target = Math.max(0, (parseFloat(fObj.target) || 0) - amount);
-    if (tObj) tObj.target = (parseFloat(tObj.target) || 0) + amount;
+  const applyLocalMove = (from, to, amt) => {
+    const fObj = state.rawEnvelopes.find((x) => x.category === from);
+    const tObj = state.rawEnvelopes.find((x) => x.category === to);
+    if (fObj) fObj.target = Math.max(0, (parseFloat(fObj.target) || 0) - amt);
+    if (tObj) tObj.target = (parseFloat(tObj.target) || 0) + amt;
     persistCurrentSnapshot();
     markAllTabsDirty();
     renderActiveViewIfDirty();
-    if (!state.demoMode) { showToast(`Moved $${amount.toFixed(2)}: ${fromEnvelope} → ${toEnvelope}`); fetchSheetData(); }
+  };
+  try {
+    await writeOrDemo({ action: "moveMoney", fromEnvelope, toEnvelope, amount });
+    applyLocalMove(fromEnvelope, toEnvelope, amount);
+    showToast(`Moved $${amount.toFixed(2)}: ${fromEnvelope} → ${toEnvelope}`, false, {
+      undoLabel: "Undo",
+      onUndo: async () => {
+        await writeOrDemo({ action: "moveMoney", fromEnvelope: toEnvelope, toEnvelope: fromEnvelope, amount });
+        applyLocalMove(toEnvelope, fromEnvelope, amount);
+        showToast("Move undone");
+        if (!state.demoMode) fetchSheetData();
+      }
+    });
+    if (!state.demoMode) fetchSheetData();
   } catch (err) {
     showToast(err.message || "Could not move money", true);
   }
@@ -589,18 +623,32 @@ function bindEvents() {
   document.getElementById("filter-payee")?.addEventListener("input", () => renderHistory(historyHandlers));
   document.getElementById("filter-envelope")?.addEventListener("change", () => renderHistory(historyHandlers));
   document.getElementById("filter-account")?.addEventListener("change", () => renderHistory(historyHandlers));
-  document.getElementById("btn-filter-pending")?.addEventListener("click", (e) => {
-    state.pendingOnlyFilter = !state.pendingOnlyFilter;
-    e.currentTarget.classList.toggle("active", state.pendingOnlyFilter);
-    renderHistory(historyHandlers);
+  document.querySelectorAll("[data-quick-filter]").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      const val = pill.dataset.quickFilter;
+      const turningOff = state.historyQuickFilter === val;
+      state.historyQuickFilter = turningOff ? "NONE" : val;
+      state.pendingOnlyFilter = state.historyQuickFilter === "PENDING";
+      document.querySelectorAll("[data-quick-filter]").forEach((p) => {
+        p.classList.toggle("active", p.dataset.quickFilter === state.historyQuickFilter);
+      });
+      renderHistory(historyHandlers);
+    });
   });
   document.getElementById("btn-filter-reset")?.addEventListener("click", () => {
     document.getElementById("filter-envelope").value = "ALL";
     document.getElementById("filter-account").value = "ALL";
     document.getElementById("filter-payee").value = "";
     state.pendingOnlyFilter = false;
-    document.getElementById("btn-filter-pending")?.classList.remove("active");
+    state.historyQuickFilter = "NONE";
+    document.querySelectorAll("[data-quick-filter]").forEach((p) => p.classList.remove("active"));
     renderHistory(historyHandlers);
+  });
+  document.getElementById("checking-forecast-panel")?.addEventListener("toggle", (e) => {
+    if (e.currentTarget.open) renderAccounts(filterHistoryByAccount);
+  });
+  document.getElementById("debt-waterfall-panel")?.addEventListener("toggle", (e) => {
+    if (e.currentTarget.open) refreshDebtSimulatorUI();
   });
   document.getElementById("btn-export-csv")?.addEventListener("click", () => {
     exportTransactionsCsv(state.rawTransactions, "aegis-transactions.csv");
