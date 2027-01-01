@@ -1,19 +1,28 @@
-# Deploying `Scheduler.gs` (2 Minutes)
+# Deploying `Scheduler.gs` v4 (2 Minutes)
 
-This unified [`Scheduler.gs`](./Scheduler.gs) preserves **100% of your existing automation** (ADB credit card interest, USAA Debt Loan auto-split, Gmail paperless bill scanner, monthly wrap-up email with 1/3/5-year pace projections, debt forecast rollover, and checkbox resets) while adding v3 security and API upgrades.
+This unified [`Scheduler.gs`](./Scheduler.gs) preserves **100% of your existing automation** (ADB credit card interest, USAA Debt Loan auto-split, Gmail paperless bill scanner, monthly wrap-up email with 1/3/5-year pace projections, debt forecast rollover, and checkbox resets) and adds the full v4 suite:
 
-1. Open your **Household Budget & Master Operating Ledger** Google Sheet.
-2. Go to **Extensions → Apps Script**.
-3. Replace the contents of `Scheduler.gs` with [`Scheduler.gs`](./Scheduler.gs).
-4. Open **Project Settings** (gear icon) → **Script Properties** → add:
-   - **`AEGIS_API_TOKEN`** *(required)*: a strong random passphrase (24+ characters).
-   - **`AEGIS_REPORT_EMAIL`** *(optional)*: email address for the monthly wrap-up email (falls back to your signed-in Google account email if omitted).
-5. Click **Deploy → Manage deployments → Edit (pencil icon)**:
-   - **Version**: **New version**
-   - **Execute as**: **Me**
-   - **Who has access**: **Anyone** (required so GitHub Pages can reach it; access is protected by `AEGIS_API_TOKEN`)
-   - Click **Deploy** and copy the Web App URL ending in `/exec`.
-6. Your existing time-driven triggers stay intact (or run `installAllTriggers()` once if you need to recreate them: 6 AM daily poster, 7 AM Gmail scanner, 1st-of-month 1 AM wrap-up & rollover).
-7. Open Aegis Budget → **Settings** (gear icon), paste your Web App URL + `AEGIS_API_TOKEN`, test, and save. Use **Copy Setup Link** to configure your phone in one tap.
+- **Security**: `AEGIS_API_TOKEN` authentication on every `GET`/`POST` + `LockService` write locking.
+- **Auto-created helper tabs** (no manual setup required):
+  - `Audit Log` — records automated posts, ADB interest, Gmail updates, outlier skips, mobile edits/deletes & `moveMoney`.
+  - `Bill History` — tracks every recurring bill change + instant email alert on price hikes (`>5%` and `>$5`).
+  - `Net Worth Log` — monthly snapshots of Cash, Credit Cards, Loans, Total Debt, Liquid Runway, and Net Worth.
+  - `Merchant Aliases` *(optional, create yourself with columns `Raw Pattern | Canonical Name`)* — normalizes duplicate payee names (e.g. `WM SUPERCENTER` → `Walmart`).
+- **New emails**: Sunday **Weekly Digest** (`sendWeeklyDigestEmail`) + **Jan 1 Year-in-Review** (`sendYearInReviewEmail` inside `runMonthlyRolloverAndSummary()`).
+- **New API fields**: `limit` on credit cards, `adbInterestThisCycle`, `annualSubs` sinking-fund progress (`fundedSoFar`, `daysUntilRenewal`, `monthlyReserve`), `billAlerts`, `netWorthHistory`, and `action: "moveMoney"`.
 
-> **Security note**: Never commit your Web App URL, `AEGIS_API_TOKEN`, or `AEGIS_REPORT_EMAIL` to a public repo.
+## Setup Steps
+1. Open your **Household Budget & Master Operating Ledger** Google Sheet → **Extensions → Apps Script**.
+2. Replace `Scheduler.gs` with [`Scheduler.gs`](./Scheduler.gs).
+3. In **Project Settings → Script Properties**, add:
+   - **`AEGIS_API_TOKEN`** *(required)*: strong random passphrase (24+ chars).
+   - **`AEGIS_REPORT_EMAIL`** *(optional)*: email for alerts, Sunday digest, monthly wrap-up, and Jan 1 Year-in-Review (defaults to your signed-in Google email).
+4. **Deploy → Manage deployments → Edit → New version → Web app**:
+   - **Execute as**: `Me`
+   - **Who has access**: `Anyone` (gated by `AEGIS_API_TOKEN`)
+5. Run **`installAllTriggers()`** once to register the 4 triggers:
+   - Daily 6 AM: `postScheduledTransactions`
+   - Daily 7 AM: `syncPaperlessBillsFromGmail`
+   - Weekly Sunday 5 PM: `sendWeeklyDigestEmail`
+   - Monthly 1st 1 AM: `runMonthlyRolloverAndSummary`
+6. Open Aegis Budget → **Settings** (gear icon) → paste your Web App URL + `AEGIS_API_TOKEN` → **Test Connection → Save & Sync**.

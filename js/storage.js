@@ -120,3 +120,27 @@ export function applyTheme(theme) {
   if (meta) meta.setAttribute("content", next === "dark" ? "#0f141c" : "#f4f6f9");
   return next;
 }
+
+const SPLIT_PRESETS_KEY = "aegis_split_presets_v1";
+
+export function getSplitPresets() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SPLIT_PRESETS_KEY) || "[]");
+    return Array.isArray(raw) ? raw : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveSplitPreset(preset) {
+  const list = getSplitPresets().filter((p) => p.name.toLowerCase() !== preset.name.toLowerCase());
+  list.unshift(preset);
+  localStorage.setItem(SPLIT_PRESETS_KEY, JSON.stringify(list.slice(0, 8)));
+  return list;
+}
+
+export function deleteSplitPreset(name) {
+  const list = getSplitPresets().filter((p) => p.name.toLowerCase() !== String(name || "").toLowerCase());
+  localStorage.setItem(SPLIT_PRESETS_KEY, JSON.stringify(list));
+  return list;
+}
