@@ -1,21 +1,19 @@
-# Deploying `Code.gs` (2 Minutes)
+# Deploying `Scheduler.gs` (2 Minutes)
 
-Because Google Apps Script is bound to your Google Sheet, it must be updated from inside the Sheet's editor:
+This unified [`Scheduler.gs`](./Scheduler.gs) preserves **100% of your existing automation** (ADB credit card interest, USAA Debt Loan auto-split, Gmail paperless bill scanner, monthly wrap-up email with 1/3/5-year pace projections, debt forecast rollover, and checkbox resets) while adding v3 security and API upgrades.
 
 1. Open your **Household Budget & Master Operating Ledger** Google Sheet.
 2. Go to **Extensions → Apps Script**.
-3. Replace the contents of `Code.gs` with [`Code.gs`](./Code.gs).
-4. Open **Project Settings** (gear icon) → **Script Properties** → **Add script property**:
-   - **Property**: `AEGIS_API_TOKEN`
-   - **Value**: a strong random passphrase (e.g., 24+ random characters).
+3. Replace the contents of `Scheduler.gs` with [`Scheduler.gs`](./Scheduler.gs).
+4. Open **Project Settings** (gear icon) → **Script Properties** → add:
+   - **`AEGIS_API_TOKEN`** *(required)*: a strong random passphrase (24+ characters).
+   - **`AEGIS_REPORT_EMAIL`** *(optional)*: email address for the monthly wrap-up email (falls back to your signed-in Google account email if omitted).
 5. Click **Deploy → Manage deployments → Edit (pencil icon)**:
    - **Version**: **New version**
    - **Execute as**: **Me**
-   - **Who has access**: **Anyone** (required so the GitHub Pages frontend can reach it; access is gated by `AEGIS_API_TOKEN`)
+   - **Who has access**: **Anyone** (required so GitHub Pages can reach it; access is protected by `AEGIS_API_TOKEN`)
    - Click **Deploy** and copy the Web App URL ending in `/exec`.
-6. *(Optional)* In **Triggers** (clock icon), add a daily time-driven trigger for `promoteDueFutureTransactions` (e.g., 6:00 AM–7:00 AM) to automatically post due rows from `Scheduled Future`.
-7. Open your Aegis Budget web app → **Settings** (gear icon) and paste your Web App URL + `AEGIS_API_TOKEN`.
-   - Tip: Click **Copy Quick-Setup Link** to open on your phone in 1 tap (the `#setup=...` hash fragment is never sent to GitHub and is cleared immediately from the address bar).
+6. Your existing time-driven triggers stay intact (or run `installAllTriggers()` once if you need to recreate them: 6 AM daily poster, 7 AM Gmail scanner, 1st-of-month 1 AM wrap-up & rollover).
+7. Open Aegis Budget → **Settings** (gear icon), paste your Web App URL + `AEGIS_API_TOKEN`, test, and save. Use **Copy Setup Link** to configure your phone in one tap.
 
-## Security Note
-Never commit your Web App URL or `AEGIS_API_TOKEN` to a public repository. Both are stored solely in your browser's `localStorage` and Apps Script's Script Properties.
+> **Security note**: Never commit your Web App URL, `AEGIS_API_TOKEN`, or `AEGIS_REPORT_EMAIL` to a public repo.
